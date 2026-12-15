@@ -75,10 +75,10 @@
 </head>
 <body>
 <header>
-  <h1 class="title">比价助手 <span>原型 · 模拟数据</span></h1>
+  <h1 class="title">比价助手 <span>原型 · 可对接接口</span></h1>
   <div class="search">
     <input id="kw" placeholder="输入商品名，如：机械键盘" value="机械键盘">
-    <button onclick="render()">比价</button>
+    <button onclick="load()">比价</button>
   </div>
   <div class="sorts">
     <div class="chip on" data-sort="price">价格从低到高</div>
@@ -93,7 +93,7 @@
 
 <script>
 /* ---------- 模拟数据（后续替换为后端聚合接口返回） ---------- */
-const DATA = [
+const MOCK = [
   {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 三模热插拔 RGB 青轴茶轴红轴',price:329,couponPrice:259,freight:0,
    shopType:'旗舰店',rate:0.962,sales:12800,afterSale:['7天无理由','运费险','破损包退']},
   {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 游戏办公 黑色',price:349,couponPrice:279,freight:0,
@@ -111,6 +111,9 @@ const DATA = [
   {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 白色 送腕托',price:339,couponPrice:299,freight:12,
    shopType:'旗舰店',rate:0.966,sales:6800,afterSale:['7天无理由','破损包退']}
 ];
+
+let DATA = MOCK;
+let SOURCE = '模拟数据';
 
 /* ---------- 性价比评分 ---------- */
 const SHOP={自营:1.0,旗舰店:0.8,普通店:0.6};
@@ -156,7 +159,7 @@ function render(){
   if(sortKey==='rate')  items.sort((a,b)=>b.rate-a.rate);
 
   document.getElementById('cnt').textContent=`「${kw}」共 ${items.length} 条报价`;
-  document.getElementById('snap').textContent='快照 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  document.getElementById('snap').textContent=SOURCE+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
 
   list.innerHTML=items.map(it=>{
     const isLow=(it.couponPrice+it.freight)===minPrice;
@@ -193,6 +196,23 @@ function render(){
       <details><summary>评分明细</summary><div class="bars">${bars}</div></details>
     </div>`;
   }).join('');
+}
+async function load(){
+  const kw=document.getElementById('kw').value.trim();
+  if(!kw) return;
+  const btn=document.querySelector('.search button');
+  btn.textContent='查询中';btn.disabled=true;
+  try{
+    const r=await fetch('/api/search?q='+encodeURIComponent(kw));
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error||'接口异常');
+    DATA=j.items||[];SOURCE='实时报价';
+  }catch(e){
+    DATA=MOCK;SOURCE='模拟数据';
+  }finally{
+    btn.textContent='比价';btn.disabled=false;
+    render();
+  }
 }
 render();
 </script>

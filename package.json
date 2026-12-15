@@ -1,0 +1,8 @@
+{
+  "name": "bijia-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "全网比价 + 性价比评分导购工具",
+  "engines": { "node": ">=18" },
+  "scripts": { "dev": "vercel dev" }
+}
