@@ -137,3 +137,60 @@ test('diagnosis requires the same bearer, ignores injected PID and never accepts
   assert.equal(calls[0].params.pid,pid);
   assert.ok(!JSON.stringify(res.body).includes(pid));
 });
+
+test('a configured two-part PID skips discovery for both price and binding checks',async () => {
+  for (const provided of [pid,' 12345 999 ','12345 ＿ 999','12345 _ 999']) {
+    const config = {...env,PDD_PID:provided};
+    const {request,calls}=stub(prices,bind(1));
+    const result = await search('键盘',config,request);
+    assert.equal(result.ok,true);
+    assert.equal((await checkPromotion('check',config,request)).state,'bound');
+    assert.deepEqual(calls.map(c=>c.params.type),['pdd.ddk.goods.search','pdd.ddk.member.authority.query']);
+    for (const {params} of calls) {
+      assert.equal(params.pid,pid);
+      assert.equal(params.sign,sign(params,env.PDD_CLIENT_SECRET));
+    }
+  }
+  const {request,calls}=stub();
+  assert.equal((await search('键盘',{...env,PDD_PID:'12 3 456'},request)).ok,false);
+  assert.equal(calls.length,0);
+});
+
+test('account, application status and user authorization are distinct and never echo supplied values',async () => {
+  for (const [sub_code,sub_msg,expected] of [
+    [20001,'client_id未绑定多多客','account'],[20001,'业务服务错误','account'],
+    [20001,'client_id不存在','client'],[60001,'client_id 对应推广位未备案','binding']]) {
+    const {request,calls}=stub(business,{error_response:{error_code:50001,sub_code,sub_msg:sub_msg+' '+env.PDD_CLIENT_ID}});
+    const result = await search('键盘',env,request);
+    assert.equal(calls.length,2);
+    assert.equal(result.issue,expected);
+    assert.ok(result.message.includes(String(sub_code)) && result.message.length<=155);
+    assert.ok(!result.message.includes(env.PDD_CLIENT_ID));
+    if (sub_msg === '业务服务错误') assert.doesNotMatch(result.message,/提示应用未绑定/);
+    if (sub_msg.includes('未绑定')) assert.match(result.message,/提示应用未绑定/);
+  }
+});
+
+test('only an authenticated account error provides a local ID comparison digest',async t=>{
+  const token='bj_'+'z'.repeat(32);
+  Object.assign(process.env,env,{BIJIA_TOKEN:token,PDD_PID:''});
+  const {request,calls}=stub({error_response:{error_code:50001,sub_code:20001,sub_msg:'client_id'}},bind(1));
+  t.mock.method(globalThis,'fetch',request);
+  const invoke=async auth=>{
+    const res={setHeader(){},status(code){this.code=code;return this},json(body){this.body=body}};
+    await api({method:'POST',headers:{authorization:auth,'content-type':'application/json'},body:{action:'check'}},res);
+    return res;
+  };
+  const unauthorized = await invoke('');
+  assert.equal(unauthorized.body.clientCheck,undefined);
+  assert.equal(unauthorized.body.pidConfigured,undefined);
+  const error = await invoke('Bearer '+token);
+  assert.equal(error.body.pidConfigured,false);
+  assert.equal(error.body.clientCheck,require('node:crypto').createHash('sha256').update('bijia-check:'+env.PDD_CLIENT_ID).digest('hex'));
+  assert.ok(!JSON.stringify(error.body).includes(env.PDD_CLIENT_ID));
+  process.env.PDD_PID=pid;
+  const ok = await invoke('Bearer '+token);
+  assert.equal(ok.body.pidConfigured,true);
+  assert.equal(ok.body.clientCheck,undefined);
+  assert.equal(calls.length,2);
+});

@@ -44,12 +44,40 @@ function row(item) {
   return box;
 }
 function clearSetup() {
+  get('account').hidden = get('pidStatus').hidden = true;
+  get('compare').oninput = null;
+  get('compare').value = get('comparison').textContent = '';
   get('diagnosis').textContent = '';
   get('binding').hidden = get('manage').hidden = get('official').hidden = true;
   get('official').removeAttribute('href');
   get('link').hidden = false;
 }
 function showSetup(body) {
+  if (typeof body.pidConfigured === 'boolean') {
+    get('pidStatus').hidden = false;
+    get('pidStatus').textContent = body.pidConfigured ?
+      '当前部署已指定 PDD_PID，跳过自动查找。' :
+      '当前部署未指定 PDD_PID。已有推广位时可在 Vercel 的 Production 环境填写 PDD_PID 并重新部署。';
+  }
+  if (['client','account'].includes(body.issue) && body.clientCheck) {
+    get('account').hidden = false;
+    const input = get('compare'), status = get('comparison');
+    input.oninput = async () => {
+      const id = input.value.trim(), handler = input.oninput;
+      status.textContent = '';
+      if (!id) return;
+      if (!globalThis.crypto?.subtle) {
+        status.textContent = '当前浏览器不支持本地核对，请在 Vercel 手动核对编号。';
+        return;
+      }
+      const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bijia-check:' + id));
+      if (id !== input.value.trim() || handler !== input.oninput) return;
+      const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('');
+      status.textContent = hash === body.clientCheck ?
+        '编号一致。请继续核对多多进宝账号绑定和应用状态。' :
+        '编号不一致。请确认已完整复制 client_id，并检查 Vercel 的 PDD_CLIENT_ID。';
+    };
+  }
   get('manage').hidden = !['missing','multiple'].includes(body.issue);
   if (body.state === 'unbound') get('binding').hidden = false;
   if (body.state === 'link' && body.ok) {

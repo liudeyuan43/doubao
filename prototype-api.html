@@ -90,6 +90,16 @@ article{padding:15px 17px;margin:10px 0}article p{overflow-wrap:anywhere;color:#
 <p>用“键盘”测试能否取价。若提示 50001，可检测已有推广位及备案状态。</p>
 <div class="line"><button id="trial" type="button" class="muted">测试取价</button><button id="check" type="button" class="muted">检测推广位</button></div>
 <p id="diagnosis" role="status"></p>
+<p id="pidStatus" hidden></p>
+<div id="account" hidden>
+<h2>核对应用绑定</h2>
+<p>在<a href="https://open.pinduoduo.com/application/app/list" target="_blank" rel="noopener noreferrer">开放平台应用列表 ↗</a>找到你的多多客联盟应用，复制 client_id。可在下方核对是否与后台一致。只在浏览器本地比对，不上传或保存输入。</p>
+<label for="compare">应用编号 client_id</label>
+<input id="compare" autocomplete="off" maxlength="80" spellcheck="false" placeholder="仅填应用编号，切勿填写密钥">
+<p id="comparison" role="status"></p>
+<a class="button wide muted" href="https://jinbao.pinduoduo.com/third-party/rank" target="_blank" rel="noopener noreferrer">前往多多进宝核对绑定 ↗</a>
+<p>用推广位所属账号登录，在「多多客 API」核对应用绑定。确认后回来点「测试取价」。</p>
+</div>
 <div id="binding" hidden>
 <p>备案会将你的拼多多账号与当前推广位关联，可能影响推广归属。请核对拼多多页面的授权说明，自行决定是否确认。请勿分享备案链接。</p>
 <button id="link" type="button" class="wide">获取官方备案链接</button>

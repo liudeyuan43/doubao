@@ -1,11 +1,11 @@
 'use strict';
-const { timingSafeEqual } = require('node:crypto');
+const { timingSafeEqual, createHash } = require('node:crypto');
 const { search, validQuery, checkPromotion } = require('../lib/pdd');
 const windows = [];
 // Single-user quota guard, scoped to this serverless instance.
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
-  res.setHeader('X-Bijia-Revision', 'ddk-pid-1');
+  res.setHeader('X-Bijia-Revision', 'ddk-pid-2');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   function error(status, message) { return res.status(status).json({ ok: false, message }); }
   if (req.method !== 'POST') {
@@ -32,5 +32,12 @@ module.exports = async function handler(req, res) {
   if (windows.length >= 40) return error(429, '查价次数过多，请稍后再试');
   windows.push(now);
   const result = action ? await checkPromotion(action) : await search(q);
+  if (action || result.issue === 'client' || result.issue === 'account')
+    result.pidConfigured = Boolean(process.env.PDD_PID?.trim());
+  // An authenticated owner can compare the ID locally without uploading
+  // their paste or receiving any part of the server's ID or secret.
+  if (result.issue === 'client' || result.issue === 'account') {
+    result.clientCheck = createHash('sha256').update('bijia-check:' + process.env.PDD_CLIENT_ID.trim()).digest('hex');
+  }
   return res.status(result.ok ? 200 : 502).json(result);
 };
