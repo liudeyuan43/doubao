@@ -3,29 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>比价助手 · 原型</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>比价助手</title>
 <style>
   :root{
-    --bg:#0f1115; --card:#181b22; --card2:#1f232c; --line:#282d38;
-    --txt:#e8ecf3; --sub:#9aa4b2; --price:#ff5a3c; --ok:#2ecc71; --mid:#f0b429; --low:#7f8a99;
-    --accent:#3d84cf;
+    --bg:#0f1115;--card:#181b22;--line:#282d38;--txt:#e8ecf3;--sub:#9aa4b2;
+    --price:#ff5a3c;--ok:#2ecc71;--mid:#f0b429;--low:#7f8a99;--accent:#3d84cf;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{max-width:100%;overflow-x:hidden}
-  body{margin:0;background:var(--bg);color:var(--txt);
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    padding:0 0 40px;}
-  header{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);
-    backdrop-filter:blur(8px);padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-  .title{font-size:15px;font-weight:600;margin:0 0 10px;letter-spacing:.5px}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:96px}
+  header{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);backdrop-filter:blur(8px);
+    padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+  .title{font-size:15px;font-weight:600;margin:0 0 10px}
   .title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
   .search{display:flex;gap:8px}
-  .search input{flex:1 1 0;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;
-    padding:11px 12px;color:var(--txt);font-size:14px;outline:none}
+  .search input{flex:1 1 0;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;color:var(--txt);font-size:14px;outline:none}
   .search input:focus{border-color:var(--accent)}
-  .search button{flex:0 0 auto;white-space:nowrap;background:var(--accent);border:0;color:#fff;border-radius:10px;
-    padding:0 16px;font-size:14px;font-weight:500}
-  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;width:100%}
+  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;width:100%;padding-bottom:2px}
   .sorts::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--sub);
     border-radius:999px;padding:7px 14px;font-size:13px}
@@ -33,17 +32,11 @@
   .meta{padding:10px 14px 4px;color:var(--sub);font-size:12px;display:flex;justify-content:space-between}
   .list{padding:6px 12px;display:flex;flex-direction:column;gap:10px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-  .row1{display:flex;gap:10px}
-  .thumb{width:74px;height:74px;border-radius:10px;flex:0 0 auto;
-    background:linear-gradient(135deg,#232833,#1a1e26);display:flex;align-items:center;
-    justify-content:center;font-size:11px;color:#4a5464;border:1px solid var(--line)}
-  .info{flex:1;min-width:0}
-  .shopline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-bottom:5px}
+  .shopline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-bottom:6px;flex-wrap:wrap}
   .plat{padding:2px 7px;border-radius:5px;font-weight:600;color:#fff;font-size:10px}
-  .plat.tb{background:#ff5000}.plat.jd{background:#e1251b}.plat.pdd{background:#e02e24;opacity:.92}
+  .plat.tb{background:#ff5000}.plat.jd{background:#e1251b}.plat.pdd{background:#e02e24}.plat.qt{background:#556}
   .tag{border:1px solid var(--line);border-radius:4px;padding:1px 5px}
-  .name{font-size:13px;line-height:1.45;margin:0 0 8px;color:#dfe5ee;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .name{font-size:13px;line-height:1.45;margin:0 0 8px;color:#dfe5ee}
   .priceline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .coupon{color:var(--price);font-size:20px;font-weight:700}
   .coupon i{font-size:12px;font-style:normal;font-weight:500}
@@ -51,34 +44,50 @@
   .frt{color:var(--sub);font-size:11px}
   .lowest{background:rgba(255,90,60,.14);color:#ff8a72;border:1px solid rgba(255,90,60,.35);
     font-size:10px;padding:2px 6px;border-radius:5px}
-  .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
-    padding-top:9px;border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}
-  .score{display:flex;align-items:center;gap:6px}
+  .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;
+    border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}
   .badge{padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600;color:#111}
   .b-high{background:var(--ok)}.b-mid{background:var(--mid)}.b-low{background:var(--low);color:#fff}
   .num{color:#dfe5ee;font-weight:700;font-size:13px}
-  .go{color:#8ec2f5;font-size:12px}
-  details{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .del{color:#a06a6a;font-size:11px}
+  details{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
   summary{font-size:11px;color:var(--sub);cursor:pointer;outline:none;list-style:none}
   summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸ ";}
-  details[open] summary::before{content:"▾ ";}
+  summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
   .bars{margin-top:8px;display:flex;flex-direction:column;gap:7px}
   .bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub)}
-  .bar b{width:62px;font-weight:400;flex:0 0 auto}
+  .bar b{width:56px;font-weight:400;flex:0 0 auto}
   .track{flex:1;height:5px;background:#232833;border-radius:3px;overflow:hidden}
   .fill{height:100%;background:linear-gradient(90deg,#3d84cf,#8ec2f5);border-radius:3px}
-  .bar em{width:44px;text-align:right;font-style:normal;color:#c3ccd9}
+  .bar em{width:56px;text-align:right;font-style:normal;color:#c3ccd9}
   .notice{margin:10px 14px 0;font-size:11px;color:#6c7686;line-height:1.6}
-  .empty{padding:60px 20px;text-align:center;color:var(--sub);font-size:13px}
+  .empty{padding:50px 24px;text-align:center;color:var(--sub);font-size:13px;line-height:2}
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--accent);color:#fff;
+    border:0;border-radius:26px;padding:14px 26px;font-size:15px;font-weight:600;
+    box-shadow:0 8px 24px rgba(61,132,207,.4)}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}
+  .sheet.on{display:block}
+  .panel{position:absolute;left:0;right:0;bottom:0;background:#161a21;border-radius:18px 18px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  .panel h3{margin:0 0 14px;font-size:15px}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+  .field input,.field select{width:100%;background:#0f1218;border:1px solid var(--line);border-radius:9px;
+    padding:10px 11px;color:var(--txt);font-size:14px;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .save{width:100%;background:var(--accent);border:0;color:#fff;border-radius:10px;padding:13px;
+    font-size:15px;font-weight:600;margin-top:4px}
+  .cancel{width:100%;background:transparent;border:0;color:var(--sub);padding:12px;font-size:13px}
+  .rowbar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 0;font-size:12px;color:var(--sub)}
+  .rowbar button{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:5px 10px;font-size:11px}
 </style>
 </head>
 <body>
 <header>
-  <h1 class="title">比价助手 <span>原型 · 可对接接口</span></h1>
+  <h1 class="title">比价助手 <span>本地记录 · 无需注册</span></h1>
   <div class="search">
-    <input id="kw" placeholder="输入商品名，如：机械键盘" value="机械键盘">
-    <button onclick="load()">比价</button>
+    <input id="kw" placeholder="按商品名筛选，如：键盘" oninput="render()">
   </div>
   <div class="sorts">
     <div class="chip on" data-sort="price">价格从低到高</div>
@@ -88,133 +97,159 @@
 </header>
 
 <div class="meta"><span id="cnt"></span><span id="snap"></span></div>
+<div class="rowbar"><span id="tip"></span><button onclick="clearAll()">清空记录</button></div>
 <div class="list" id="list"></div>
-<p class="notice">报价来自接口返回的标价与券后价，运费单独列出；实际支付以各平台结算页为准。</p>
+
+<button class="fab" onclick="openSheet()">＋ 录一条报价</button>
+
+<div class="sheet" id="sheet" onclick="if(event.target.id==='sheet')closeSheet()">
+  <div class="panel">
+    <h3>录入一条报价</h3>
+    <div class="field"><label>商品名（同一商品的各平台报价，名字要写成一样）</label>
+      <input id="f_name" placeholder="例：XX 机械键盘 87键 三模"></div>
+    <div class="grid2">
+      <div class="field"><label>平台</label>
+        <select id="f_plat">
+          <option value="拼多多">拼多多</option><option value="淘宝">淘宝</option>
+          <option value="京东">京东</option><option value="其他">其他</option>
+        </select></div>
+      <div class="field"><label>店铺类型</label>
+        <select id="f_shop">
+          <option value="普通店">普通店</option><option value="旗舰店">旗舰店</option><option value="自营">自营</option>
+        </select></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>到手价（元）</label><input id="f_price" type="number" inputmode="decimal" placeholder="139"></div>
+      <div class="field"><label>运费（元，包邮填 0）</label><input id="f_frt" type="number" inputmode="decimal" value="0"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>标价（元，可空）</label><input id="f_orig" type="number" inputmode="decimal" placeholder="159"></div>
+      <div class="field"><label>好评率（%，可空）</label><input id="f_rate" type="number" inputmode="decimal" placeholder="96.2"></div>
+    </div>
+    <div class="field"><label>销量（可空）</label><input id="f_sales" type="number" inputmode="numeric" placeholder="5600"></div>
+    <button class="save" onclick="save()">保存</button>
+    <button class="cancel" onclick="closeSheet()">取消</button>
+  </div>
+</div>
+
+<p class="notice">价格为你录入时的到手价，运费单独计；同一商品按「到手价＋运费」合计排序。数据只存在本机，不上传服务器。</p>
 
 <script>
-/* ---------- 模拟数据（后续替换为后端聚合接口返回） ---------- */
-const MOCK = [
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 三模热插拔 RGB 青轴茶轴红轴',price:329,couponPrice:259,freight:0,
-   shopType:'旗舰店',rate:0.962,sales:12800,afterSale:['7天无理由','运费险','破损包退']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 游戏办公 黑色',price:349,couponPrice:279,freight:0,
-   shopType:'自营',rate:0.978,sales:9400,afterSale:['7天无理由','运费险','上门取件']},
-  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模 无线蓝牙 电竞专用',price:299,couponPrice:229,freight:0,
-   shopType:'普通店',rate:0.914,sales:32000,afterSale:['7天无理由']},
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 有线单模 入门款 办公打字',price:159,couponPrice:139,freight:8,
-   shopType:'普通店',rate:0.938,sales:5600,afterSale:['7天无理由']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 104键 三模 全尺寸 静音红轴',price:429,couponPrice:369,freight:0,
-   shopType:'自营',rate:0.981,sales:3100,afterSale:['7天无理由','运费险','上门取件']},
-  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模热插拔 客制化 Gasket',price:268,couponPrice:218,freight:0,
-   shopType:'旗舰店',rate:0.955,sales:15700,afterSale:['7天无理由','运费险']},
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 68键 便携 三模 无线 小尺寸',price:289,couponPrice:265,freight:0,
-   shopType:'旗舰店',rate:0.947,sales:2400,afterSale:['7天无理由','运费险']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 白色 送腕托',price:339,couponPrice:299,freight:12,
-   shopType:'旗舰店',rate:0.966,sales:6800,afterSale:['7天无理由','破损包退']}
-];
+const KEY='bj_items_v2';
+const SHOP={'自营':1.0,'旗舰店':0.8,'普通店':0.6};
+const PLATCLS={'拼多多':'pdd','淘宝':'tb','京东':'jd','其他':'qt'};
 
-let DATA = MOCK;
-let SOURCE = '模拟数据';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save0(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function median(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);
+  return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function salesFactor(n){if(n==null||n==='')return null;n=+n;
+  if(n>=20000)return 1;if(n>=10000)return .85;if(n>=5000)return .7;if(n>=1000)return .5;return .3}
 
-/* ---------- 性价比评分 ---------- */
-const SHOP={自营:1.0,旗舰店:0.8,普通店:0.6};
-function salesFactor(s){ if(s>=20000)return 1; if(s>=10000)return .85; if(s>=5000)return .7; if(s>=1000)return .5; return .3; }
-function priceScore(price, median){
-  if(!median||median<=0) return 0;
-  return Math.min(40, 40*median/price);
-}
-function calcScore(it, median){
-  const p = priceScore(it.couponPrice, median);
-  const r = 20*it.rate;
-  const s = 15*(SHOP[it.shopType]??0.5);
-  const v = 15*salesFactor(it.sales);
-  const a = 10*(it.afterSale.length/3);
-  const total = Math.round(p+r+s+v+a);
-  const level = total>=80?{k:'high',t:'高性价比'}:total>=60?{k:'mid',t:'性价比中等'}:{k:'low',t:'性价比一般'};
-  return {total,level,parts:[
-    {n:'价格',v:p,max:40},{n:'好评率',v:r,max:20},{n:'店铺',v:s,max:15},
-    {n:'销量',v:v,max:15},{n:'售后',v:a,max:10}
-  ]};
-}
-function median(arr){
-  const a=[...arr].sort((x,y)=>x-y), m=Math.floor(a.length/2);
-  return a.length%2?a[m]:(a[m-1]+a[m])/2;
+function score(it,med){
+  const p=[];
+  const price=it.price+(it.frt||0);
+  if(price>0&&med>0)p.push({n:'价格',v:Math.min(1,med/price),w:40});
+  if(it.rate!=null)p.push({n:'好评率',v:it.rate/100,w:20});
+  if(it.shop&&SHOP[it.shop]!=null)p.push({n:'店铺',v:SHOP[it.shop],w:15});
+  const sf=salesFactor(it.sales);if(sf!=null)p.push({n:'销量',v:sf,w:15});
+  p.push({n:'售后',v:1,w:5});
+  const tw=p.reduce((s,x)=>s+x.w,0)||1;
+  const raw=p.reduce((s,x)=>s+x.v*x.w,0);
+  const total=Math.round(raw/tw*100);
+  const lv=total>=80?{k:'high',t:'高性价比'}:total>=60?{k:'mid',t:'性价比中等'}:{k:'low',t:'性价比一般'};
+  return {total,lv,parts:p.map(x=>({n:x.n,score:+(x.v*x.w).toFixed(1),max:x.w,pct:Math.round(x.v*100)}))};
 }
 
-/* ---------- 渲染 ---------- */
 let sortKey='price';
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
   document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-  c.classList.add('on'); sortKey=c.dataset.sort; render();
+  c.classList.add('on');sortKey=c.dataset.sort;render();
 });
 
 function render(){
-  const kw=document.getElementById('kw').value.trim()||'商品';
+  const all=load();
+  const kw=(document.getElementById('kw').value||'').trim();
   const list=document.getElementById('list');
-  const items=DATA.map(d=>({...d}));
-  const med=median(items.map(i=>i.couponPrice));
-  items.forEach(i=>i.sc=calcScore(i,med));
-  const minPrice=Math.min(...items.map(i=>i.couponPrice+i.freight));
-  if(sortKey==='price') items.sort((a,b)=>(a.couponPrice+a.freight)-(b.couponPrice+b.freight));
-  if(sortKey==='score') items.sort((a,b)=>b.sc.total-a.sc.total);
-  if(sortKey==='rate')  items.sort((a,b)=>b.rate-a.rate);
+  let items=all.filter(i=>!kw||i.name.includes(kw));
+  document.getElementById('cnt').textContent=kw?('「'+kw+'」'+items.length+' 条'):('共 '+all.length+' 条报价');
+  document.getElementById('tip').textContent=all.length?(new Set(all.map(i=>i.name)).size+' 个商品在比'):'还没有记录';
 
-  document.getElementById('cnt').textContent=`「${kw}」共 ${items.length} 条报价`;
-  document.getElementById('snap').textContent=SOURCE+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
-
-  list.innerHTML=items.map(it=>{
-    const isLow=(it.couponPrice+it.freight)===minPrice;
-    const bars=it.sc.parts.map(p=>`
-      <div class="bar"><b>${p.n}</b>
-        <div class="track"><div class="fill" style="width:${(p.v/p.max*100).toFixed(0)}%"></div></div>
-        <em>${p.v.toFixed(1)}/${p.max}</em></div>`).join('');
-    return `<div class="card">
-      <div class="row1">
-        <div class="thumb">主图</div>
-        <div class="info">
-          <div class="shopline">
-            <span class="plat ${it.cls}">${it.platform}</span>
-            <span class="tag">${it.shopType}</span>
-            <span>好评 ${(it.rate*100).toFixed(1)}%</span>
-            <span>销量 ${(it.sales/1000).toFixed(1)}k</span>
-          </div>
-          <p class="name">${it.title}</p>
-          <div class="priceline">
-            <span class="coupon"><i>券后 ¥</i>${it.couponPrice}</span>
-            <span class="orig">¥${it.price}</span>
-            <span class="frt">${it.freight?('运费 ¥'+it.freight):'包邮'}</span>
-            ${isLow?'<span class="lowest">本组当前报价最低</span>':''}
-          </div>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="score">
-          <span class="badge b-${it.sc.level.k}">${it.sc.level.t}</span>
-          <span class="num">${it.sc.total}</span><span>分</span>
-        </div>
-        <span class="go">去下单 ›</span>
-      </div>
-      <details><summary>评分明细</summary><div class="bars">${bars}</div></details>
-    </div>`;
-  }).join('');
-}
-async function load(){
-  const kw=document.getElementById('kw').value.trim();
-  if(!kw) return;
-  const btn=document.querySelector('.search button');
-  btn.textContent='查询中';btn.disabled=true;
-  try{
-    const r=await fetch('/api/search?q='+encodeURIComponent(kw));
-    const j=await r.json();
-    if(!j.ok) throw new Error(j.error||'接口异常');
-    DATA=j.items||[];SOURCE='实时报价';
-  }catch(e){
-    DATA=MOCK;SOURCE='模拟数据';
-  }finally{
-    btn.textContent='比价';btn.disabled=false;
-    render();
+  if(!items.length){
+    list.innerHTML='<div class="empty">'+(all.length?'没有匹配的记录':
+      '还没有任何记录<br>点底部「＋ 录一条报价」<br>把你在各平台看到的到手价记进来<br>自动帮你排出性价比')+'</div>';
+    document.getElementById('snap').textContent='本地存储';return;
   }
+
+  const byName={};
+  items.forEach(i=>{(byName[i.name]=byName[i.name]||[]).push(i)});
+  items.forEach(i=>{const med=median(byName[i.name].map(x=>x.price+(x.frt||0)));i.sc=score(i,med)});
+  const minBy={};
+  Object.keys(byName).forEach(n=>{minBy[n]=Math.min.apply(null,byName[n].map(x=>x.price+(x.frt||0)))});
+
+  if(sortKey==='price')items.sort((a,b)=>(a.price+(a.frt||0))-(b.price+(b.frt||0)));
+  if(sortKey==='score')items.sort((a,b)=>b.sc.total-a.sc.total);
+  if(sortKey==='rate')items.sort((a,b)=>(b.rate||0)-(a.rate||0));
+
+  list.innerHTML=items.map(function(it){
+    const total=it.price+(it.frt||0);
+    const low=total===minBy[it.name];
+    const bars=it.sc.parts.map(function(p){
+      return '<div class="bar"><b>'+p.n+'</b><div class="track"><div class="fill" style="width:'+p.pct+'%"></div></div><em>'+p.score.toFixed(1)+'/'+p.max+'</em></div>';
+    }).join('');
+    return '<div class="card">'+
+      '<div class="shopline">'+
+        '<span class="plat '+(PLATCLS[it.plat]||'qt')+'">'+it.plat+'</span>'+
+        '<span class="tag">'+(it.shop||'普通店')+'</span>'+
+        (it.rate!=null?('<span>好评 '+it.rate+'%</span>'):'')+
+        (it.sales?('<span>销量 '+(+it.sales/1000).toFixed(1)+'k</span>'):'')+
+      '</div>'+
+      '<p class="name">'+it.name+'</p>'+
+      '<div class="priceline">'+
+        '<span class="coupon"><i>到手 ¥</i>'+it.price+'</span>'+
+        (it.orig?('<span class="orig">¥'+it.orig+'</span>'):'')+
+        '<span class="frt">'+(it.frt>0?('运费 ¥'+it.frt):'包邮')+'</span>'+
+        ((low&&byName[it.name].length>1)?'<span class="lowest">这个商品当前最低</span>':'')+
+      '</div>'+
+      '<div class="row2"><div><span class="badge b-'+it.sc.lv.k+'">'+it.sc.lv.t+'</span> '+
+        '<span class="num">'+it.sc.total+'</span> 分</div>'+
+        '<span class="del" onclick="del(\''+it.id+'\')">删除</span></div>'+
+      '<details><summary>评分明细</summary><div class="bars">'+bars+'</div></details>'+
+    '</div>';
+  }).join('');
+  document.getElementById('snap').textContent='本地存储';
 }
+
+function openSheet(){document.getElementById('sheet').classList.add('on')}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('on');
+  ['f_name','f_price','f_orig','f_rate','f_sales'].forEach(function(id){document.getElementById(id).value=''});
+  document.getElementById('f_frt').value='0';
+}
+function save(){
+  const name=document.getElementById('f_name').value.trim();
+  const price=parseFloat(document.getElementById('f_price').value);
+  if(!name||!(price>0)){alert('商品名和到手价必填');return}
+  const rate=document.getElementById('f_rate').value;
+  const sales=document.getElementById('f_sales').value;
+  const orig=document.getElementById('f_orig').value;
+  const arr=load();
+  arr.push({
+    id:Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    name:name,plat:document.getElementById('f_plat').value,shop:document.getElementById('f_shop').value,
+    price:price,frt:parseFloat(document.getElementById('f_frt').value)||0,
+    orig:orig?parseFloat(orig):null,
+    rate:rate?parseFloat(rate):null,
+    sales:sales?parseInt(sales):null,
+    at:new Date().toISOString()
+  });
+  save0(arr);closeSheet();render();
+}
+function del(id){if(!confirm('删除这条记录？'))return;save0(load().filter(function(i){return i.id!==id}));render()}
+function clearAll(){if(!load().length)return;if(!confirm('清空全部记录？不可恢复'))return;save0([]);render()}
+
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
 </html>
