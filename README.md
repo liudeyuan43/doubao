@@ -1,16 +1,18 @@
 # 比价助手
 
-[打开本地报价本](https://liudeyuan43.github.io/doubao/) · [首次部署指引](https://liudeyuan43.github.io/doubao/prototype-api.html)
+[在 Vercel 导入这个项目](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fliudeyuan43%2Fdoubao)
+
+项目的网页入口为部署后域名下的 `/`，拼多多查价页面为 `/prototype-api.html`。无须为查价单独开启 GitHub Pages。
 
 ## 保留原有的本地报价
 
-打开 `index.html`，点「＋ 录一条报价」，填写商品名、平台、到手价和运费。同一名称下按到手价加运费排序，也可查看性价比和好评率。继续使用原来的浏览器和 GitHub Pages 地址可以读到已有记录。记录保存在这个域名的浏览器本地存储中，换域名或设备不会自动同步。清除网站数据会删除记录。
+打开 `index.html`，点「＋ 录一条报价」，填写商品名、平台、到手价和运费。同一名称下按到手价加运费排序，也可查看性价比和好评率。继续使用原来的浏览器和同一网址可以读到已有记录。记录保存在这个域名的浏览器本地存储中，换域名或设备不会自动同步。清除网站数据会删除记录。
 
 ## 部署拼多多查价
 
 GitHub Pages 托管静态文件。服务端函数位于 `api/search.js`，需部署到可运行 Node.js 的环境。查询时不需要打开购物 App 或使用无障碍权限。适合个人自用，访问码持有者都可以使用同一份接口额度。
 
-1. 用浏览器打开[首次部署指引](https://liudeyuan43.github.io/doubao/prototype-api.html)，复制随机生成的比价访问码，存入密码管理器。不要公开分享。这个页面不会保存访问码。
+1. 安卓体验版 2.4.0 首页点「多多进宝 → 连接 → 首次部署 · 生成并复制访问码」。将随机访问码存入密码管理器，不要公开分享。也可在本机用 Node.js 执行下方命令生成。部署时使用其中一个访问码，所有客户端使用同一个值。
 2. 在 [Vercel 导入仓库](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fliudeyuan43%2Fdoubao)，使用根目录和 Other 预设。不需要自行搭建端口。部署前在 Environment Variables 填下列值。已有项目时在 Settings 中修改 Production 环境变量，再重新部署。
 3. 打开部署成功的正式 HTTPS 域名，点「拼多多查价」，输入访问码后查询“键盘”。安卓体验版 2.4.0 可在「多多进宝 → 连接」填同一个域名和访问码，验证时会查询“键盘”。客户端只需要这两项。
 4. 价格按多多进宝本次返回的拼单起价排序。仅返回联盟可查商品，部分链接无法查询，不能保证所有商品都参与。核对具体型号、规格、优惠和运费后再记账。查询失败时显示错误或空结果。
@@ -23,6 +25,12 @@ GitHub Pages 托管静态文件。服务端函数位于 `api/search.js`，需部
 | `PDD_PID` | 已有的推广位 ID，按账号要求配置，无需时可先不填 |
 
 不要将应用密钥填入手机、网页、网址、源代码或聊天。访问码泄露后请在 Vercel 更新变量并重新部署，再更新手机设置。使用 GitHub Pages 重新生成访问码不会自动修改 Vercel 配置。
+
+### 没有安卓安装包时生成独立访问码
+
+```sh
+node -e "console.log('bj_'+require('node:crypto').randomBytes(24).toString('hex'))"
+```
 
 ## 协议与检查
 
