@@ -1,47 +1,34 @@
-const { search } = require('../lib/pdd');
-const { calcScore, median } = require('../lib/score');
-
-// 极简内存缓存：同实例短时间重复查询直接命中，省接口调用
-const cache = new Map();
-const TTL = 10 * 60 * 1000;
-
-module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
-  const q = String((req.query && req.query.q) || '').trim();
-  if (!q) return res.status(400).json({ ok: false, error: '缺少参数 q' });
-
-  const hit = cache.get(q);
-  if (hit && Date.now() - hit.t < TTL) {
-    return res.status(200).json({ ...hit.data, cached: true });
+'use strict';
+const { timingSafeEqual } = require('node:crypto');
+const { search, validQuery } = require('../lib/pdd');
+const windows = [];
+// Single-user quota guard, scoped to this serverless instance.
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  function error(status, message) { return res.status(status).json({ ok: false, message }); }
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return error(405, '请通过查价页面或应用发起请求');
   }
-
-  try {
-    const raw = await search(q, { pageSize: 20 });
-    const items = raw.filter(i => i.couponPrice > 0 && i.title);
-    const med = median(items.map(i => i.couponPrice));
-    items.forEach(i => { i.sc = calcScore(i, med); });
-
-    const minTotal = Math.min(...items.map(i => i.couponPrice + i.freight));
-    items.forEach(i => { i.isLowest = (i.couponPrice + i.freight) === minTotal; });
-
-    const data = {
-      ok: true,
-      keyword: q,
-      count: items.length,
-      medianPrice: med,
-      snapshot: new Date().toISOString(),
-      items
-    };
-    cache.set(q, { t: Date.now(), data });
-    res.status(200).json(data);
-  } catch (e) {
-    if (e.code === 'NO_CREDENTIALS') {
-      return res.status(503).json({ ok: false, error: e.message, hint: '请在 Vercel 环境变量中配置 PDD_CLIENT_ID / PDD_CLIENT_SECRET / PDD_PID' });
-    }
-    res.status(502).json({ ok: false, error: e.message, detail: e.detail || null });
-  }
+  const code = (process.env.BIJIA_TOKEN || '').trim();
+  if (!/^bj_[A-Za-z0-9_-]{24,96}$/.test(code) || code === process.env.PDD_CLIENT_SECRET)
+    return error(503, '请在服务端配置独立的 BIJIA_TOKEN 比价访问码');
+  const supplied = Buffer.from(req.headers.authorization || '');
+  const expected = Buffer.from('Bearer ' + code);
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected))
+    return error(401, '比价访问码不正确，请检查后重试');
+  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || ''))
+    return error(415, '只接收 JSON 格式');
+  if (Number(req.headers['content-length']) > 8192) return error(413, '请求内容过长');
+  let q;
+  try { q = typeof req.body?.q === 'string' ? req.body.q.trim() : ''; }
+  catch { return error(400, '请求格式不正确'); }
+  if (!validQuery(q)) return error(400, '请填写商品名或拼多多商品链接');
+  const now = Date.now();
+  while (windows.length && windows[0] <= now - 60000) windows.shift();
+  if (windows.length >= 40) return error(429, '查价次数过多，请稍后再试');
+  windows.push(now);
+  const result = await search(q);
+  return res.status(result.ok ? 200 : 502).json(result);
 };

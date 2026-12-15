@@ -1,220 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>比价助手 · 原型</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>拼多多查价 · 比价助手</title>
 <style>
-  :root{
-    --bg:#0f1115; --card:#181b22; --card2:#1f232c; --line:#282d38;
-    --txt:#e8ecf3; --sub:#9aa4b2; --price:#ff5a3c; --ok:#2ecc71; --mid:#f0b429; --low:#7f8a99;
-    --accent:#3d84cf;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-  html,body{max-width:100%;overflow-x:hidden}
-  body{margin:0;background:var(--bg);color:var(--txt);
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    padding:0 0 40px;}
-  header{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);
-    backdrop-filter:blur(8px);padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-  .title{font-size:15px;font-weight:600;margin:0 0 10px;letter-spacing:.5px}
-  .title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
-  .search{display:flex;gap:8px}
-  .search input{flex:1 1 0;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;
-    padding:11px 12px;color:var(--txt);font-size:14px;outline:none}
-  .search input:focus{border-color:var(--accent)}
-  .search button{flex:0 0 auto;white-space:nowrap;background:var(--accent);border:0;color:#fff;border-radius:10px;
-    padding:0 16px;font-size:14px;font-weight:500}
-  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;width:100%}
-  .sorts::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--sub);
-    border-radius:999px;padding:7px 14px;font-size:13px}
-  .chip.on{background:rgba(61,132,207,.16);border-color:var(--accent);color:#8ec2f5;font-weight:500}
-  .meta{padding:10px 14px 4px;color:var(--sub);font-size:12px;display:flex;justify-content:space-between}
-  .list{padding:6px 12px;display:flex;flex-direction:column;gap:10px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-  .row1{display:flex;gap:10px}
-  .thumb{width:74px;height:74px;border-radius:10px;flex:0 0 auto;
-    background:linear-gradient(135deg,#232833,#1a1e26);display:flex;align-items:center;
-    justify-content:center;font-size:11px;color:#4a5464;border:1px solid var(--line)}
-  .info{flex:1;min-width:0}
-  .shopline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-bottom:5px}
-  .plat{padding:2px 7px;border-radius:5px;font-weight:600;color:#fff;font-size:10px}
-  .plat.tb{background:#ff5000}.plat.jd{background:#e1251b}.plat.pdd{background:#e02e24;opacity:.92}
-  .tag{border:1px solid var(--line);border-radius:4px;padding:1px 5px}
-  .name{font-size:13px;line-height:1.45;margin:0 0 8px;color:#dfe5ee;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .priceline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .coupon{color:var(--price);font-size:20px;font-weight:700}
-  .coupon i{font-size:12px;font-style:normal;font-weight:500}
-  .orig{color:#6c7686;font-size:12px;text-decoration:line-through}
-  .frt{color:var(--sub);font-size:11px}
-  .lowest{background:rgba(255,90,60,.14);color:#ff8a72;border:1px solid rgba(255,90,60,.35);
-    font-size:10px;padding:2px 6px;border-radius:5px}
-  .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
-    padding-top:9px;border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}
-  .score{display:flex;align-items:center;gap:6px}
-  .badge{padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600;color:#111}
-  .b-high{background:var(--ok)}.b-mid{background:var(--mid)}.b-low{background:var(--low);color:#fff}
-  .num{color:#dfe5ee;font-weight:700;font-size:13px}
-  .go{color:#8ec2f5;font-size:12px}
-  details{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
-  summary{font-size:11px;color:var(--sub);cursor:pointer;outline:none;list-style:none}
-  summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸ ";}
-  details[open] summary::before{content:"▾ ";}
-  .bars{margin-top:8px;display:flex;flex-direction:column;gap:7px}
-  .bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub)}
-  .bar b{width:62px;font-weight:400;flex:0 0 auto}
-  .track{flex:1;height:5px;background:#232833;border-radius:3px;overflow:hidden}
-  .fill{height:100%;background:linear-gradient(90deg,#3d84cf,#8ec2f5);border-radius:3px}
-  .bar em{width:44px;text-align:right;font-style:normal;color:#c3ccd9}
-  .notice{margin:10px 14px 0;font-size:11px;color:#6c7686;line-height:1.6}
-  .empty{padding:60px 20px;text-align:center;color:var(--sub);font-size:13px}
+:root{color-scheme:dark;--bg:#0f1115;--panel:#191d25;--edge:#2a303c;--sub:#aab5c6;--blue:#92c7ff;--hot:#ff8069}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#eef3fc;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:650px;margin:auto;padding:0 18px 72px}
+nav,.line,.price{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{height:68px;font-weight:650}a{color:var(--blue);text-decoration:none}
+nav a{font-size:14px;font-weight:500}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.35;margin:9px 0}h2{font-size:17px}
+small,p,li{font-size:14px;color:var(--sub)}
+.hero{padding:21px 19px 23px;border-radius:20px;background:linear-gradient(118deg,#192f4c,#182435);border:1px solid #2d4660}
+.tag{display:inline-flex;font-size:12px;align-items:center;color:#b8dbff;gap:6px}
+.tag:before{content:"";width:7px;height:7px;background:#82bafa;border-radius:50%}
+section,article,details{background:var(--panel);border-radius:17px;padding:17px;margin:14px 0;border:1px solid var(--edge)}
+section p,details p{margin:7px 0 10px}
+input,button,.button{font:inherit;padding:11px 13px;border-radius:11px;border:1px solid transparent}
+input{display:block;background:#11151c;border-color:#343d4d;color:white;font-size:16px;width:100%}
+input:focus{outline:2px solid var(--blue)}
+button,.button{display:inline-flex;align-items:center;justify-content:center;font-weight:650;white-space:nowrap;cursor:pointer;background:#88c0ff;color:#0b203a}
+button:disabled{opacity:.55}.wide{width:100%;margin:12px 0 3px}.muted{background:#27364b;color:#b4d8ff}
+summary{cursor:pointer;font-weight:600}
+code{font:13px/1.6 monospace;color:#d3e6ff;overflow-wrap:anywhere}
+ol{padding-left:21px}li{padding:3px 0}
+.label{font-size:13px;color:var(--blue);margin-bottom:7px;display:block}
+#notice,#tip{font-size:14px;color:#f4bf86;overflow-wrap:anywhere}
+#notice{margin:18px 0 8px}
+article{padding:15px 17px;margin:10px 0}article p{overflow-wrap:anywhere;color:#f3f5fa;font-size:16px;font-weight:580}article small{display:block;margin:3px 0 7px}
+.price{justify-content:flex-start;flex-wrap:wrap;color:var(--hot)}
+.price b{font-variant-numeric:tabular-nums;font-size:21px}.price small{margin:0;font-size:13px}
+#query{margin-top:17px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header>
-  <h1 class="title">比价助手 <span>原型 · 可对接接口</span></h1>
-  <div class="search">
-    <input id="kw" placeholder="输入商品名，如：机械键盘" value="机械键盘">
-    <button onclick="load()">比价</button>
-  </div>
-  <div class="sorts">
-    <div class="chip on" data-sort="price">价格从低到高</div>
-    <div class="chip" data-sort="score">性价比从高到低</div>
-    <div class="chip" data-sort="rate">好评率从高到低</div>
-  </div>
-</header>
-
-<div class="meta"><span id="cnt"></span><span id="snap"></span></div>
-<div class="list" id="list"></div>
-<p class="notice">报价来自接口返回的标价与券后价，运费单独列出；实际支付以各平台结算页为准。</p>
-
-<script>
-/* ---------- 模拟数据（后续替换为后端聚合接口返回） ---------- */
-const MOCK = [
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 三模热插拔 RGB 青轴茶轴红轴',price:329,couponPrice:259,freight:0,
-   shopType:'旗舰店',rate:0.962,sales:12800,afterSale:['7天无理由','运费险','破损包退']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 游戏办公 黑色',price:349,couponPrice:279,freight:0,
-   shopType:'自营',rate:0.978,sales:9400,afterSale:['7天无理由','运费险','上门取件']},
-  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模 无线蓝牙 电竞专用',price:299,couponPrice:229,freight:0,
-   shopType:'普通店',rate:0.914,sales:32000,afterSale:['7天无理由']},
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 有线单模 入门款 办公打字',price:159,couponPrice:139,freight:8,
-   shopType:'普通店',rate:0.938,sales:5600,afterSale:['7天无理由']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 104键 三模 全尺寸 静音红轴',price:429,couponPrice:369,freight:0,
-   shopType:'自营',rate:0.981,sales:3100,afterSale:['7天无理由','运费险','上门取件']},
-  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模热插拔 客制化 Gasket',price:268,couponPrice:218,freight:0,
-   shopType:'旗舰店',rate:0.955,sales:15700,afterSale:['7天无理由','运费险']},
-  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 68键 便携 三模 无线 小尺寸',price:289,couponPrice:265,freight:0,
-   shopType:'旗舰店',rate:0.947,sales:2400,afterSale:['7天无理由','运费险']},
-  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 白色 送腕托',price:339,couponPrice:299,freight:12,
-   shopType:'旗舰店',rate:0.966,sales:6800,afterSale:['7天无理由','破损包退']}
-];
-
-let DATA = MOCK;
-let SOURCE = '模拟数据';
-
-/* ---------- 性价比评分 ---------- */
-const SHOP={自营:1.0,旗舰店:0.8,普通店:0.6};
-function salesFactor(s){ if(s>=20000)return 1; if(s>=10000)return .85; if(s>=5000)return .7; if(s>=1000)return .5; return .3; }
-function priceScore(price, median){
-  if(!median||median<=0) return 0;
-  return Math.min(40, 40*median/price);
-}
-function calcScore(it, median){
-  const p = priceScore(it.couponPrice, median);
-  const r = 20*it.rate;
-  const s = 15*(SHOP[it.shopType]??0.5);
-  const v = 15*salesFactor(it.sales);
-  const a = 10*(it.afterSale.length/3);
-  const total = Math.round(p+r+s+v+a);
-  const level = total>=80?{k:'high',t:'高性价比'}:total>=60?{k:'mid',t:'性价比中等'}:{k:'low',t:'性价比一般'};
-  return {total,level,parts:[
-    {n:'价格',v:p,max:40},{n:'好评率',v:r,max:20},{n:'店铺',v:s,max:15},
-    {n:'销量',v:v,max:15},{n:'售后',v:a,max:10}
-  ]};
-}
-function median(arr){
-  const a=[...arr].sort((x,y)=>x-y), m=Math.floor(a.length/2);
-  return a.length%2?a[m]:(a[m-1]+a[m])/2;
-}
-
-/* ---------- 渲染 ---------- */
-let sortKey='price';
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-  c.classList.add('on'); sortKey=c.dataset.sort; render();
-});
-
-function render(){
-  const kw=document.getElementById('kw').value.trim()||'商品';
-  const list=document.getElementById('list');
-  const items=DATA.map(d=>({...d}));
-  const med=median(items.map(i=>i.couponPrice));
-  items.forEach(i=>i.sc=calcScore(i,med));
-  const minPrice=Math.min(...items.map(i=>i.couponPrice+i.freight));
-  if(sortKey==='price') items.sort((a,b)=>(a.couponPrice+a.freight)-(b.couponPrice+b.freight));
-  if(sortKey==='score') items.sort((a,b)=>b.sc.total-a.sc.total);
-  if(sortKey==='rate')  items.sort((a,b)=>b.rate-a.rate);
-
-  document.getElementById('cnt').textContent=`「${kw}」共 ${items.length} 条报价`;
-  document.getElementById('snap').textContent=SOURCE+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
-
-  list.innerHTML=items.map(it=>{
-    const isLow=(it.couponPrice+it.freight)===minPrice;
-    const bars=it.sc.parts.map(p=>`
-      <div class="bar"><b>${p.n}</b>
-        <div class="track"><div class="fill" style="width:${(p.v/p.max*100).toFixed(0)}%"></div></div>
-        <em>${p.v.toFixed(1)}/${p.max}</em></div>`).join('');
-    return `<div class="card">
-      <div class="row1">
-        <div class="thumb">主图</div>
-        <div class="info">
-          <div class="shopline">
-            <span class="plat ${it.cls}">${it.platform}</span>
-            <span class="tag">${it.shopType}</span>
-            <span>好评 ${(it.rate*100).toFixed(1)}%</span>
-            <span>销量 ${(it.sales/1000).toFixed(1)}k</span>
-          </div>
-          <p class="name">${it.title}</p>
-          <div class="priceline">
-            <span class="coupon"><i>券后 ¥</i>${it.couponPrice}</span>
-            <span class="orig">¥${it.price}</span>
-            <span class="frt">${it.freight?('运费 ¥'+it.freight):'包邮'}</span>
-            ${isLow?'<span class="lowest">本组当前报价最低</span>':''}
-          </div>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="score">
-          <span class="badge b-${it.sc.level.k}">${it.sc.level.t}</span>
-          <span class="num">${it.sc.total}</span><span>分</span>
-        </div>
-        <span class="go">去下单 ›</span>
-      </div>
-      <details><summary>评分明细</summary><div class="bars">${bars}</div></details>
-    </div>`;
-  }).join('');
-}
-async function load(){
-  const kw=document.getElementById('kw').value.trim();
-  if(!kw) return;
-  const btn=document.querySelector('.search button');
-  btn.textContent='查询中';btn.disabled=true;
-  try{
-    const r=await fetch('/api/search?q='+encodeURIComponent(kw));
-    const j=await r.json();
-    if(!j.ok) throw new Error(j.error||'接口异常');
-    DATA=j.items||[];SOURCE='实时报价';
-  }catch(e){
-    DATA=MOCK;SOURCE='模拟数据';
-  }finally{
-    btn.textContent='比价';btn.disabled=false;
-    render();
-  }
-}
-render();
-</script>
+<main>
+<nav><a href="./index.html">‹ 本地报价</a>比价助手</nav>
+<div class="hero">
+<span class="tag">多多进宝 · 拼多多</span>
+<h1 id="heading">后台查价</h1>
+<p id="intro">按拼单起价从低到高排列。规格、优惠和运费请到结算页核对。</p>
+<form id="query" hidden><div class="line"><input id="kw" required aria-label="商品关键词" placeholder="商品名、型号或拼多多链接" maxlength="2000"><button id="submit">查价</button></div></form>
+</div>
+<div id="guide" hidden>
+<section>
+<h2>1　生成独立的比价访问码</h2>
+<p>先保存访问码，部署时填入 BIJIA_TOKEN，手机也使用同一访问码。它在浏览器内随机生成，本页不保存。</p>
+<div class="line"><input aria-label="独立比价访问码" id="generated" readonly type="password"><button id="copy" class="muted">复制</button></div>
+<p id="tip" role="status"></p>
+</section>
+<section>
+<h2>2　部署查价服务</h2>
+<p>在 Vercel 导入 liudeyuan43/doubao，展开 Environment Variables，填写以下变量。</p>
+<ol>
+<li><code>PDD_CLIENT_ID</code>　开放平台应用编号</li>
+<li><code>PDD_CLIENT_SECRET</code>　应用密钥，仅在 Vercel 填写，建议标为 Sensitive</li>
+<li><code>BIJIA_TOKEN</code>　上一步生成的访问码</li>
+<li><code>PDD_PID</code>　推广位 ID，可先留空</li>
+</ol>
+<a class="button wide" rel="noopener noreferrer" target="_blank" href="https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fliudeyuan43%2Fdoubao">在 Vercel 导入项目 ↗</a>
+<p>部署完成后，使用项目的正式 HTTPS 域名。请勿把密钥写入公开仓库、网页或聊天。</p>
+</section>
+<section>
+<h2>3　验证真实商品查询</h2>
+<p>打开部署后的网站，点「拼多多查价」，输入访问码并搜索“键盘”。安卓端可在「连接」里填写后台地址和同一访问码。</p>
+<p>已有部署时，请使用原访问码。重新打开本指引会生成新码，不会更改服务器配置。</p>
+</section>
+</div>
+<section id="connect" hidden>
+<label for="code" class="label">比价访问码 · BIJIA_TOKEN</label>
+<input type="password" id="code" autocomplete="off" placeholder="bj_ 开头的访问码" maxlength="99" spellcheck="false">
+<p>只在此页使用。不要填写拼多多应用密钥。</p>
+</section>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="results"></div>
+</main>
+<script src="./search.js"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
   body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:96px}
   header{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);backdrop-filter:blur(8px);
     padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-  .title{font-size:15px;font-weight:600;margin:0 0 10px}
+  .title a{float:right;font-weight:500;color:#92c7ff;text-decoration:none;font-size:14px}.title{font-size:15px;font-weight:600;margin:0 0 10px}
   .title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
   .search{display:flex;gap:8px}
   .search input{flex:1 1 0;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);
@@ -85,7 +85,7 @@
 </head>
 <body>
 <header>
-  <h1 class="title">比价助手 <span>本地记录 · 无需注册</span></h1>
+  <h1 class="title"><a href="./prototype-api.html">拼多多查价 ↗</a>比价助手 <span>本地记录 · 无需注册</span></h1>
   <div class="search">
     <input id="kw" placeholder="按商品名筛选，如：键盘" oninput="render()">
   </div>
@@ -167,6 +167,9 @@ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
   c.classList.add('on');sortKey=c.dataset.sort;render();
 });
 
+function escapeText(text){
+  const node=document.createElement('span');node.textContent=String(text);return node.innerHTML;
+}
 function render(){
   const all=load();
   const kw=(document.getElementById('kw').value||'').trim();
@@ -181,10 +184,10 @@ function render(){
     document.getElementById('snap').textContent='本地存储';return;
   }
 
-  const byName={};
+  const byName=Object.create(null);
   items.forEach(i=>{(byName[i.name]=byName[i.name]||[]).push(i)});
   items.forEach(i=>{const med=median(byName[i.name].map(x=>x.price+(x.frt||0)));i.sc=score(i,med)});
-  const minBy={};
+  const minBy=Object.create(null);
   Object.keys(byName).forEach(n=>{minBy[n]=Math.min.apply(null,byName[n].map(x=>x.price+(x.frt||0)))});
 
   if(sortKey==='price')items.sort((a,b)=>(a.price+(a.frt||0))-(b.price+(b.frt||0)));
@@ -199,12 +202,12 @@ function render(){
     }).join('');
     return '<div class="card">'+
       '<div class="shopline">'+
-        '<span class="plat '+(PLATCLS[it.plat]||'qt')+'">'+it.plat+'</span>'+
-        '<span class="tag">'+(it.shop||'普通店')+'</span>'+
+        '<span class="plat '+(PLATCLS[it.plat]||'qt')+'">'+escapeText(it.plat)+'</span>'+
+        '<span class="tag">'+escapeText(it.shop||'普通店')+'</span>'+
         (it.rate!=null?('<span>好评 '+it.rate+'%</span>'):'')+
         (it.sales?('<span>销量 '+(+it.sales/1000).toFixed(1)+'k</span>'):'')+
       '</div>'+
-      '<p class="name">'+it.name+'</p>'+
+      '<p class="name">'+escapeText(it.name)+'</p>'+
       '<div class="priceline">'+
         '<span class="coupon"><i>到手 ¥</i>'+it.price+'</span>'+
         (it.orig?('<span class="orig">¥'+it.orig+'</span>'):'')+
