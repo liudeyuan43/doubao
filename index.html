@@ -10,7 +10,8 @@
     --txt:#e8ecf3; --sub:#9aa4b2; --price:#ff5a3c; --ok:#2ecc71; --mid:#f0b429; --low:#7f8a99;
     --accent:#3d84cf;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{max-width:100%;overflow-x:hidden}
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     padding:0 0 40px;}
@@ -19,12 +20,12 @@
   .title{font-size:15px;font-weight:600;margin:0 0 10px;letter-spacing:.5px}
   .title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
   .search{display:flex;gap:8px}
-  .search input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  .search input{flex:1 1 0;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;
     padding:11px 12px;color:var(--txt);font-size:14px;outline:none}
   .search input:focus{border-color:var(--accent)}
-  .search button{background:var(--accent);border:0;color:#fff;border-radius:10px;
+  .search button{flex:0 0 auto;white-space:nowrap;background:var(--accent);border:0;color:#fff;border-radius:10px;
     padding:0 16px;font-size:14px;font-weight:500}
-  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;width:100%}
   .sorts::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--sub);
     border-radius:999px;padding:7px 14px;font-size:13px}
