@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>比价助手 · 原型</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --card2:#1f232c; --line:#282d38;
+    --txt:#e8ecf3; --sub:#9aa4b2; --price:#ff5a3c; --ok:#2ecc71; --mid:#f0b429; --low:#7f8a99;
+    --accent:#3d84cf;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:0 0 40px;}
+  header{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);
+    backdrop-filter:blur(8px);padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+  .title{font-size:15px;font-weight:600;margin:0 0 10px;letter-spacing:.5px}
+  .title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
+  .search{display:flex;gap:8px}
+  .search input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;color:var(--txt);font-size:14px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .search button{background:var(--accent);border:0;color:#fff;border-radius:10px;
+    padding:0 16px;font-size:14px;font-weight:500}
+  .sorts{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .sorts::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--sub);
+    border-radius:999px;padding:7px 14px;font-size:13px}
+  .chip.on{background:rgba(61,132,207,.16);border-color:var(--accent);color:#8ec2f5;font-weight:500}
+  .meta{padding:10px 14px 4px;color:var(--sub);font-size:12px;display:flex;justify-content:space-between}
+  .list{padding:6px 12px;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .row1{display:flex;gap:10px}
+  .thumb{width:74px;height:74px;border-radius:10px;flex:0 0 auto;
+    background:linear-gradient(135deg,#232833,#1a1e26);display:flex;align-items:center;
+    justify-content:center;font-size:11px;color:#4a5464;border:1px solid var(--line)}
+  .info{flex:1;min-width:0}
+  .shopline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-bottom:5px}
+  .plat{padding:2px 7px;border-radius:5px;font-weight:600;color:#fff;font-size:10px}
+  .plat.tb{background:#ff5000}.plat.jd{background:#e1251b}.plat.pdd{background:#e02e24;opacity:.92}
+  .tag{border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .name{font-size:13px;line-height:1.45;margin:0 0 8px;color:#dfe5ee;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .priceline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .coupon{color:var(--price);font-size:20px;font-weight:700}
+  .coupon i{font-size:12px;font-style:normal;font-weight:500}
+  .orig{color:#6c7686;font-size:12px;text-decoration:line-through}
+  .frt{color:var(--sub);font-size:11px}
+  .lowest{background:rgba(255,90,60,.14);color:#ff8a72;border:1px solid rgba(255,90,60,.35);
+    font-size:10px;padding:2px 6px;border-radius:5px}
+  .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+    padding-top:9px;border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}
+  .score{display:flex;align-items:center;gap:6px}
+  .badge{padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600;color:#111}
+  .b-high{background:var(--ok)}.b-mid{background:var(--mid)}.b-low{background:var(--low);color:#fff}
+  .num{color:#dfe5ee;font-weight:700;font-size:13px}
+  .go{color:#8ec2f5;font-size:12px}
+  details{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  summary{font-size:11px;color:var(--sub);cursor:pointer;outline:none;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";}
+  details[open] summary::before{content:"▾ ";}
+  .bars{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+  .bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub)}
+  .bar b{width:62px;font-weight:400;flex:0 0 auto}
+  .track{flex:1;height:5px;background:#232833;border-radius:3px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,#3d84cf,#8ec2f5);border-radius:3px}
+  .bar em{width:44px;text-align:right;font-style:normal;color:#c3ccd9}
+  .notice{margin:10px 14px 0;font-size:11px;color:#6c7686;line-height:1.6}
+  .empty{padding:60px 20px;text-align:center;color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">比价助手 <span>原型 · 模拟数据</span></h1>
+  <div class="search">
+    <input id="kw" placeholder="输入商品名，如：机械键盘" value="机械键盘">
+    <button onclick="render()">比价</button>
+  </div>
+  <div class="sorts">
+    <div class="chip on" data-sort="price">价格从低到高</div>
+    <div class="chip" data-sort="score">性价比从高到低</div>
+    <div class="chip" data-sort="rate">好评率从高到低</div>
+  </div>
+</header>
+
+<div class="meta"><span id="cnt"></span><span id="snap"></span></div>
+<div class="list" id="list"></div>
+<p class="notice">报价来自接口返回的标价与券后价，运费单独列出；实际支付以各平台结算页为准。</p>
+
+<script>
+/* ---------- 模拟数据（后续替换为后端聚合接口返回） ---------- */
+const DATA = [
+  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 三模热插拔 RGB 青轴茶轴红轴',price:329,couponPrice:259,freight:0,
+   shopType:'旗舰店',rate:0.962,sales:12800,afterSale:['7天无理由','运费险','破损包退']},
+  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 游戏办公 黑色',price:349,couponPrice:279,freight:0,
+   shopType:'自营',rate:0.978,sales:9400,afterSale:['7天无理由','运费险','上门取件']},
+  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模 无线蓝牙 电竞专用',price:299,couponPrice:229,freight:0,
+   shopType:'普通店',rate:0.914,sales:32000,afterSale:['7天无理由']},
+  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 87键 有线单模 入门款 办公打字',price:159,couponPrice:139,freight:8,
+   shopType:'普通店',rate:0.938,sales:5600,afterSale:['7天无理由']},
+  {platform:'京东',cls:'jd',title:'XX 机械键盘 104键 三模 全尺寸 静音红轴',price:429,couponPrice:369,freight:0,
+   shopType:'自营',rate:0.981,sales:3100,afterSale:['7天无理由','运费险','上门取件']},
+  {platform:'拼多多',cls:'pdd',title:'XX 机械键盘 87键 三模热插拔 客制化 Gasket',price:268,couponPrice:218,freight:0,
+   shopType:'旗舰店',rate:0.955,sales:15700,afterSale:['7天无理由','运费险']},
+  {platform:'淘宝',cls:'tb',title:'XX 机械键盘 68键 便携 三模 无线 小尺寸',price:289,couponPrice:265,freight:0,
+   shopType:'旗舰店',rate:0.947,sales:2400,afterSale:['7天无理由','运费险']},
+  {platform:'京东',cls:'jd',title:'XX 机械键盘 87键 三模 热插拔 白色 送腕托',price:339,couponPrice:299,freight:12,
+   shopType:'旗舰店',rate:0.966,sales:6800,afterSale:['7天无理由','破损包退']}
+];
+
+/* ---------- 性价比评分 ---------- */
+const SHOP={自营:1.0,旗舰店:0.8,普通店:0.6};
+function salesFactor(s){ if(s>=20000)return 1; if(s>=10000)return .85; if(s>=5000)return .7; if(s>=1000)return .5; return .3; }
+function priceScore(price, median){
+  if(!median||median<=0) return 0;
+  return Math.min(40, 40*median/price);
+}
+function calcScore(it, median){
+  const p = priceScore(it.couponPrice, median);
+  const r = 20*it.rate;
+  const s = 15*(SHOP[it.shopType]??0.5);
+  const v = 15*salesFactor(it.sales);
+  const a = 10*(it.afterSale.length/3);
+  const total = Math.round(p+r+s+v+a);
+  const level = total>=80?{k:'high',t:'高性价比'}:total>=60?{k:'mid',t:'性价比中等'}:{k:'low',t:'性价比一般'};
+  return {total,level,parts:[
+    {n:'价格',v:p,max:40},{n:'好评率',v:r,max:20},{n:'店铺',v:s,max:15},
+    {n:'销量',v:v,max:15},{n:'售后',v:a,max:10}
+  ]};
+}
+function median(arr){
+  const a=[...arr].sort((x,y)=>x-y), m=Math.floor(a.length/2);
+  return a.length%2?a[m]:(a[m-1]+a[m])/2;
+}
+
+/* ---------- 渲染 ---------- */
+let sortKey='price';
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); sortKey=c.dataset.sort; render();
+});
+
+function render(){
+  const kw=document.getElementById('kw').value.trim()||'商品';
+  const list=document.getElementById('list');
+  const items=DATA.map(d=>({...d}));
+  const med=median(items.map(i=>i.couponPrice));
+  items.forEach(i=>i.sc=calcScore(i,med));
+  const minPrice=Math.min(...items.map(i=>i.couponPrice+i.freight));
+  if(sortKey==='price') items.sort((a,b)=>(a.couponPrice+a.freight)-(b.couponPrice+b.freight));
+  if(sortKey==='score') items.sort((a,b)=>b.sc.total-a.sc.total);
+  if(sortKey==='rate')  items.sort((a,b)=>b.rate-a.rate);
+
+  document.getElementById('cnt').textContent=`「${kw}」共 ${items.length} 条报价`;
+  document.getElementById('snap').textContent='快照 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+
+  list.innerHTML=items.map(it=>{
+    const isLow=(it.couponPrice+it.freight)===minPrice;
+    const bars=it.sc.parts.map(p=>`
+      <div class="bar"><b>${p.n}</b>
+        <div class="track"><div class="fill" style="width:${(p.v/p.max*100).toFixed(0)}%"></div></div>
+        <em>${p.v.toFixed(1)}/${p.max}</em></div>`).join('');
+    return `<div class="card">
+      <div class="row1">
+        <div class="thumb">主图</div>
+        <div class="info">
+          <div class="shopline">
+            <span class="plat ${it.cls}">${it.platform}</span>
+            <span class="tag">${it.shopType}</span>
+            <span>好评 ${(it.rate*100).toFixed(1)}%</span>
+            <span>销量 ${(it.sales/1000).toFixed(1)}k</span>
+          </div>
+          <p class="name">${it.title}</p>
+          <div class="priceline">
+            <span class="coupon"><i>券后 ¥</i>${it.couponPrice}</span>
+            <span class="orig">¥${it.price}</span>
+            <span class="frt">${it.freight?('运费 ¥'+it.freight):'包邮'}</span>
+            ${isLow?'<span class="lowest">本组当前报价最低</span>':''}
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="score">
+          <span class="badge b-${it.sc.level.k}">${it.sc.level.t}</span>
+          <span class="num">${it.sc.total}</span><span>分</span>
+        </div>
+        <span class="go">去下单 ›</span>
+      </div>
+      <details><summary>评分明细</summary><div class="bars">${bars}</div></details>
+    </div>`;
+  }).join('');
+}
+render();
+</script>
+</body>
+</html>
