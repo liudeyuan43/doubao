@@ -31,12 +31,19 @@ summary{cursor:pointer;font-weight:600}
 code{font:13px/1.6 monospace;color:#d3e6ff;overflow-wrap:anywhere}
 ol{padding-left:21px}li{padding:3px 0}
 .label{font-size:13px;color:var(--blue);margin-bottom:7px;display:block}
-#notice,#tip{font-size:14px;color:#f4bf86;overflow-wrap:anywhere}
+#notice,#tip,#diagnosis{font-size:14px;color:#f4bf86;overflow-wrap:anywhere}
 #notice{margin:18px 0 8px}
 article{padding:15px 17px;margin:10px 0}article p{overflow-wrap:anywhere;color:#f3f5fa;font-size:16px;font-weight:580}article small{display:block;margin:3px 0 7px}
 .price{justify-content:flex-start;flex-wrap:wrap;color:var(--hot)}
 .price b{font-variant-numeric:tabular-nums;font-size:21px}.price small{margin:0;font-size:13px}
 #query{margin-top:17px}
+#setup{padding-top:14px;border-top:1px solid var(--edge);margin-top:16px}
+#setup h2{font-size:16px}
+#setup .line{flex-wrap:wrap;justify-content:flex-start}
+#setup button{font-size:14px;flex:1}
+#setup p:empty{display:none}
+#setup .wide{white-space:normal;text-align:center}
+#diagnosis{margin-top:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -63,7 +70,7 @@ article{padding:15px 17px;margin:10px 0}article p{overflow-wrap:anywhere;color:#
 <li><code>PDD_CLIENT_ID</code>　开放平台应用编号</li>
 <li><code>PDD_CLIENT_SECRET</code>　应用密钥，仅在 Vercel 填写，建议标为 Sensitive</li>
 <li><code>BIJIA_TOKEN</code>　上一步生成的访问码</li>
-<li><code>PDD_PID</code>　推广位 ID，可先留空</li>
+<li><code>PDD_PID</code>　推广位 ID。留空时如需排查，后台会查询唯一可用的推广位</li>
 </ol>
 <a class="button wide" rel="noopener noreferrer" target="_blank" href="https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fliudeyuan43%2Fdoubao">在 Vercel 导入项目 ↗</a>
 <p>部署完成后，使用项目的正式 HTTPS 域名。请勿把密钥写入公开仓库、网页或聊天。</p>
@@ -77,7 +84,19 @@ article{padding:15px 17px;margin:10px 0}article p{overflow-wrap:anywhere;color:#
 <section id="connect" hidden>
 <label for="code" class="label">比价访问码 · BIJIA_TOKEN</label>
 <input type="password" id="code" autocomplete="off" placeholder="bj_ 开头的访问码" maxlength="99" spellcheck="false">
-<p>只在此页使用。不要填写拼多多应用密钥。</p>
+<p>用部署时保存的访问码。本页不保存访问码，请勿填写拼多多应用密钥。</p>
+<div id="setup">
+<h2>连接检测</h2>
+<p>用“键盘”测试能否取价。若提示 50001，可检测已有推广位及备案状态。</p>
+<div class="line"><button id="trial" type="button" class="muted">测试取价</button><button id="check" type="button" class="muted">检测推广位</button></div>
+<p id="diagnosis" role="status"></p>
+<div id="binding" hidden>
+<p>备案会将你的拼多多账号与当前推广位关联，可能影响推广归属。请核对拼多多页面的授权说明，自行决定是否确认。请勿分享备案链接。</p>
+<button id="link" type="button" class="wide">获取官方备案链接</button>
+<a id="official" class="button wide" target="_blank" rel="noopener noreferrer" hidden>去拼多多查看并确认 ↗</a>
+</div>
+<p id="manage" hidden>请用同一个账号打开<a href="https://jinbao.pinduoduo.com/" target="_blank" rel="noopener noreferrer">多多进宝 ↗</a>，进入「推广位管理」。仅有一个正常推广位时可回来重新检测。有多个时，请将选定的推广位 ID 填到 Vercel 生产环境变量 PDD_PID，保存并重新部署。</p>
+</div>
 </section>
 <div id="notice" role="status" aria-live="polite"></div>
 <div id="results"></div>
