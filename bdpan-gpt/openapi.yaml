@@ -4,7 +4,7 @@ info:
   description: 读取我本人百度网盘里的文档并返回纯文本，供个人助理分析。只能访问本人授权范围内的文件。
   version: 1.0.0
 servers:
-  - url: https://your-domain.vercel.app
+  - url: https://doubao-bdpan-gpt.vercel.app
 paths:
   /api/list:
     get:
