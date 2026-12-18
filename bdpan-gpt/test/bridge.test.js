@@ -108,3 +108,27 @@ test('read_file extracts a video frame through MCP without changing shared crede
     assert.equal(process.env.BDPAN_ACCESS_TOKEN,fixed);
   }
 });
+
+test('standalone MP3 preview and seeking do not invoke transcription',{skip:!process.env.TEST_MP3},async t=>{
+  const bytes=require('node:fs').readFileSync(process.env.TEST_MP3);
+  const handler=require('../api/mcp');
+  process.env.BRIDGE_API_KEY='test-key';
+  t.mock.method(global,'fetch',async(url,options)=>{
+    const u=new URL(url);
+    assert.equal(u.hostname,'pan.baidu.com');
+    if(u.searchParams.get('method')==='list')return Response.json({list:[{server_filename:'录音.mp3',size:bytes.length,server_mtime:1,fs_id:42}]});
+    if(u.searchParams.get('method')==='filemetas')return Response.json({list:[{dlink:'https://pan.baidu.com/sample'}]});
+    const [start,end]=options.headers.Range.slice(6).split('-').map(Number);
+    return new Response(bytes.subarray(start,end+1),{status:206,headers:{'Content-Range':'bytes '+start+'-'+end+'/'+bytes.length}});
+  });
+  for(const [suffix,duration] of [['',20],['#audio=9,7',7]]){
+    let out;
+    const body={id:1,method:'tools/call',params:{name:'read_file',arguments:{path:'/音频/录音.mp3'+suffix}}};
+    await handler({method:'POST',query:{at:'mock'},headers:{'x-api-key':'test-key'},body},
+      {status(){return this},setHeader(){},json(r){out=r.result}});
+    assert.equal(out.isError,false,out.content[0].text);
+    assert.equal(out.content[1].mimeType,'audio/wav');
+    const wav=Buffer.from(out.content[1].data,'base64');
+    assert.equal(wav.readUInt32LE(40),duration*32000);
+  }
+});

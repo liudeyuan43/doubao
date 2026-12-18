@@ -5,7 +5,7 @@ const exec=promisify(require('node:child_process').execFile);
 const {findFile,getDlink,refreshAccessToken}=require('./bdpan');
 
 // Only expose bounded byte ranges to FFmpeg. Keep credentials out of process arguments.
-async function clip(url,size,second,audio,duration=30) {
+async function clip(url,size,second,audio,duration=30,mp3=false) {
   const path='/'+randomUUID();
   let issue='',requests=0;
   let remaining=48*1024*1024;
@@ -42,7 +42,7 @@ async function clip(url,size,second,audio,duration=30) {
     const out=audio?['-vn','-t',String(duration),'-ac','1','-ar','16000','-map_metadata','-1','-bitexact','-f','wav']:
       ['-an','-frames:v','1','-vf','scale=min(1280\\,iw):-2','-c:v','mjpeg','-f','image2pipe'];
     const {stdout}=await exec(process.env.FFMPEG_PATH||require('ffmpeg-static'),
-      ['-nostdin','-v','error','-threads','2','-protocol_whitelist','http,tcp','-f','mov',
+      ['-nostdin','-v','error','-threads','2','-protocol_whitelist','http,tcp','-f',mp3?'mp3':'mov',
        '-ss',String(second),'-i','http://127.0.0.1:'+server.address().port+path,...out,'pipe:1'],
       {timeout:24500,maxBuffer:2097152,encoding:'buffer',env:{PATH:process.env.PATH}});
     if(stdout.length<100) throw Error();
@@ -62,7 +62,8 @@ async function clip(url,size,second,audio,duration=30) {
 }
 async function media({path,second=0,duration=20},audio=false) {
   if(process.env.VERCEL_ENV && process.env.VERCEL_ENV!=='production') throw Error('预览环境已禁用视频');
-  if(typeof path!=='string'||!/^\/.*\.(mp4|mov|m4v)$/i.test(path)||!Number.isSafeInteger(second)||second<0)
+  const mp3=audio==='listen' && typeof path==='string' && /^\/.*\.mp3$/i.test(path);
+  if(typeof path!=='string'||(!mp3&&!/^\/.*\.(mp4|mov|m4v)$/i.test(path))||!Number.isSafeInteger(second)||second<0)
     throw Error('需要 MP4/MOV/M4V 绝对路径和非负整数秒数');
   const listen=audio==='listen';
   if(listen && (!Number.isInteger(duration)||duration<1||duration>20)) throw Error('原声片段长度须在 1 到 20 秒之间');
@@ -72,7 +73,7 @@ async function media({path,second=0,duration=20},audio=false) {
   const url=new URL(await getDlink(hit.fsId));
   if(url.protocol!=='https:'||!/(^|\.)(baidu\.com|baidupcs\.com)$/i.test(url.hostname)) throw Error('下载域名未验证');
   url.searchParams.set('access_token',await refreshAccessToken());
-  const buf=await clip(url,hit.size,second,audio,listen?duration:30);
+  const buf=await clip(url,hit.size,second,audio,listen?duration:30,mp3);
   if(listen) {
     const length=buf.readUInt32LE(buf.indexOf('data',12)+4)/32000;
     return [{type:'text',text:'原声，起点 '+second+' 秒，时长 '+length.toFixed(2)+' 秒。'},

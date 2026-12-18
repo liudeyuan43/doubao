@@ -3,7 +3,7 @@
 const { listDir, findFile, getDlink, downloadFile } = require('../lib/bdpan');
 const { extractText } = require('../lib/extract');
 
-const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.2.0' };
+const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.2.1' };
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_CHARS = 20000;
 
@@ -29,7 +29,7 @@ const TOOLS = [
   {
     name: 'read_file',
     description:
-      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx/srt/vtt。MP4/MOV/M4V 默认读取第 5 秒的画面，可在视频路径末尾加 #t=30 选择秒数，或 #audio=30 读取从第 30 秒开始的最多 20 秒原声，不调用付费转录。path 必须是绝对路径。',
+      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx/srt/vtt。MP3 直接读取前 20 秒原声，或在路径末尾加 #audio=45,15 读取第 45 秒起的 15 秒原声。MP4/MOV/M4V 默认读取第 5 秒的画面，可在视频路径末尾加 #t=30 选择秒数，或 #audio=30 读取从第 30 秒开始的最多 20 秒原声，不调用付费转录。path 必须是绝对路径。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -66,8 +66,9 @@ async function toolListFiles(args) {
 async function toolReadFile(args) {
   const path = args && args.path;
   if (!path) throw new Error('缺少参数 path');
-  const sound=typeof path==='string'&&path.match(/^(\/.*\.(?:mp4|m4v|mov))#audio=(\d{1,7})(?:,(\d{1,2}))?$/i);
+  const sound=typeof path==='string'&&path.match(/^(\/.*\.(?:mp4|m4v|mov|mp3))#audio=(\d{1,7})(?:,(\d{1,2}))?$/i);
   if(sound) return media({path:sound[1],second:Number(sound[2]),duration:Number(sound[3]??20)},'listen');
+  if(typeof path==='string' && /\.mp3$/i.test(path)) return media({path},'listen');
   const video=typeof path==='string'&&path.match(/^(\/.*\.(?:mp4|m4v|mov))(?:#t=(\d{1,7}))?$/i);
   if(video) {
     const second=Number(video[2]??5);
