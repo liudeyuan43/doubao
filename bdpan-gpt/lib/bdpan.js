@@ -9,8 +9,21 @@ function env(name) {
   return v;
 }
 
+const UA = 'pan.baidu.com';
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+// 优先用环境变量里手填的 access_token（30 天有效），避免频繁刷新触发百度风控
 async function refreshAccessToken() {
   if (cache.token && Date.now() < cache.exp) return cache.token;
+
+  const fixed = process.env.BDPAN_ACCESS_TOKEN;
+  if (fixed && fixed.trim()) {
+    cache = { token: fixed.trim(), exp: Date.now() + 30 * 60 * 1000 };
+    return cache.token;
+  }
 
   const rt = env('BDPAN_REFRESH_TOKEN');
   const url =
@@ -20,15 +33,26 @@ async function refreshAccessToken() {
     '&client_id=' + encodeURIComponent(env('BDPAN_API_KEY')) +
     '&client_secret=' + encodeURIComponent(env('BDPAN_SECRET_KEY'));
 
-  const r = await fetch(url, { method: 'POST' });
-  const j = await r.json();
-  if (!j.access_token) throw new Error('刷新 access_token 失败：' + JSON.stringify(j));
-
-  cache = {
-    token: j.access_token,
-    exp: Date.now() + ((j.expires_in || 3600) - 120) * 1000,
-  };
-  return cache.token;
+  let last = null;
+  for (let i = 0; i < 3; i += 1) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'User-Agent': UA, Referer: 'https://pan.baidu.com/' },
+    });
+    const j = await r.json();
+    if (j.access_token) {
+      if (j.refresh_token && j.refresh_token !== rt) process.env.BDPAN_REFRESH_TOKEN = j.refresh_token;
+      cache = {
+        token: j.access_token,
+        exp: Date.now() + ((j.expires_in || 3600) - 120) * 1000,
+      };
+      return cache.token;
+    }
+    last = j;
+    if (!/security policy|try again later/i.test(JSON.stringify(j))) break;
+    await sleep(2000 * (i + 1));
+  }
+  throw new Error('刷新 access_token 失败：' + JSON.stringify(last));
 }
 
 async function listDir(dir) {
