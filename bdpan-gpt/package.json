@@ -4,8 +4,9 @@
   "private": true,
   "type": "commonjs",
   "dependencies": {
-    "pdf-parse": "^1.1.1",
+    "@vercel/blob": "^2.9.0",
+    "ffmpeg-static": "5.2.0",
     "mammoth": "^1.8.0",
-    "ffmpeg-static": "5.2.0"
+    "pdf-parse": "^1.1.1"
   }
 }

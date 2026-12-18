@@ -31,6 +31,7 @@ async function token() {
   if(process.env.VERCEL_ENV==='preview') throw Error('预览环境禁止使用网盘授权');
   const fixed=process.env.BDPAN_ACCESS_TOKEN?.trim();
   if(fixed) return fixed;
+  if(process.env.BLOB_READ_WRITE_TOKEN) return require("./vault").access();
   const seed=required('BDPAN_REFRESH_TOKEN'), id=required('BDPAN_API_KEY');
   const secret=required('BDPAN_SECRET_KEY');
   const key=crypto.createHmac('sha256',secret).update('pan-v2:'+id+':'+seed).digest();
