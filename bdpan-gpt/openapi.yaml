@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info:
+  title: 个人网盘阅读桥
+  description: 读取我本人百度网盘里的文档并返回纯文本，供个人助理分析。只能访问本人授权范围内的文件。
+  version: 1.0.0
+servers:
+  - url: https://your-domain.vercel.app
+paths:
+  /api/list:
+    get:
+      operationId: listFiles
+      summary: 列出指定目录下的文件和子目录
+      description: 传入网盘目录路径，默认根目录 /。返回名称、路径、类型、大小。
+      parameters:
+        - name: dir
+          in: query
+          required: false
+          description: 网盘绝对路径，例如 /资料 或 /
+          schema:
+            type: string
+            default: /
+      responses:
+        "200":
+          description: 目录内容
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dir:
+                    type: string
+                  count:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                          enum: [file, dir]
+                        size:
+                          type: integer
+                        modified:
+                          type: string
+  /api/read:
+    get:
+      operationId: readFile
+      summary: 读取单个文档的正文文本
+      description: 传入文件完整路径（不带开头的 / 也可以），返回抽取后的纯文本。支持 txt、md、csv、pdf、docx；超过 4 万字符会截断。
+      parameters:
+        - name: path
+          in: query
+          required: true
+          description: 文件在网盘中的路径，例如 /资料/金刚经.pdf
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 文档正文
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  path:
+                    type: string
+                  size:
+                    type: integer
+                  chars:
+                    type: integer
+                  truncated:
+                    type: boolean
+                  text:
+                    type: string
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+security:
+  - ApiKey: []
