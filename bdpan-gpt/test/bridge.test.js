@@ -91,11 +91,18 @@ test('read_file extracts a video frame through MCP without changing shared crede
     const [start,end]=o.headers.Range.slice(6).split('-').map(Number);
     return new Response(data.subarray(start,end+1),{status:206,headers:{'Content-Range':'bytes '+start+'-'+end+'/'+data.length}});
   });
-  for(const suffix of ['','#t=8']){
+  for(const suffix of ['','#t=8','#audio=2','#audio=0,4']){
     let output;
     await handler({method:'POST',query:{at:'mock'},headers:{'x-api-key':'test-key'},body:{id:1,method:'tools/call',params:{name:'read_file',arguments:{path:path+suffix}}}},
       {status(){return this},setHeader(){},json(value){output=value.result}});
     assert.equal(output.isError,false,output.content[0].text);
+    if(suffix.startsWith('#audio')){
+      assert.equal(output.content[1].type,'audio');
+      const wav=Buffer.from(output.content[1].data,'base64');
+      assert.equal(wav.readUInt32LE(4),wav.length-8);
+      assert.equal(wav.readUInt32LE(40),32000*(suffix.endsWith(',4')?4:20));
+      continue;
+    }
     assert.match(output.content[0].text,suffix?/8 秒/:/5 秒/);
     assert.equal(output.content[1].type,'image');
     assert.equal(process.env.BDPAN_ACCESS_TOKEN,fixed);
