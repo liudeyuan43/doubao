@@ -2,7 +2,7 @@ const v=require('../lib/vault');
 const {randomBytes}=require('node:crypto');
 module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
-  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('Referrer-Policy','same-origin');
   res.setHeader('X-Frame-Options','DENY');
   if(process.env.VERCEL_ENV!=='production'||'https://'+req.headers.host!==v.origin) return res.status(403).end();
   if(req.method==='GET'){
@@ -14,7 +14,7 @@ module.exports=async(req,res)=>{
     <button style="padding:15px;background:#174ec9;color:white;border:0;border-radius:10px;font-size:18px">前往百度授权</button></form></main>
     <script>const t=location.hash.slice(1);history.replaceState(null,'','/api/auth');if(t.length===78){document.querySelector('input').value=t;document.querySelector('form').hidden=false;document.querySelector('#info').textContent='仅在这是你自己的插件时继续。授权凭据将加密保存到你的 Vercel 私有存储，供插件读取网盘资料。请核对百度展示的权限。'}</script>`);
   }
-  if(req.method!=='POST'||req.headers.origin!==v.origin) return res.status(403).end();
+  if(req.method!=='POST'||req.headers.origin!==v.origin) return res.status(403).send('浏览器未能确认来源，请用 Chrome 重新打开完整链接。');
   try{
     const ticket=typeof req.body==='string'?new URLSearchParams(req.body).get('ticket'):req.body?.ticket;
     if(typeof ticket!=='string'||ticket.length!==78) return res.status(400).end();

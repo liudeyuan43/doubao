@@ -26,3 +26,14 @@ test('single use binding with browser cookie and state',async t=>{
  assert.equal(state.refresh,'test_refresh');assert.ok(!ok.body.includes('test_refresh'));
  const repeat=response();await end(cb,repeat);assert.equal(repeat.code,403);
 });
+test('binding form preserves same-site Origin and rejects missing or foreign Origin',async()=>{
+  const start=require('../api/auth'),host=new URL(v.origin).host;
+  const page=response();
+  await start({method:'GET',headers:{host}},page);
+  assert.equal(page.headers['Referrer-Policy'],'same-origin');
+  for(const origin of [undefined,'null','https://example.org']){
+    const result=response();
+    await start({method:'POST',headers:{host,origin}},result);
+    assert.equal(result.code,403);
+  }
+});
