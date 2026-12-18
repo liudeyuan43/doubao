@@ -28,6 +28,9 @@ function open(key,data) {
   return JSON.parse(Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString());
 }
 async function token() {
+  if(process.env.VERCEL_ENV==='preview') throw Error('预览环境禁止使用网盘授权');
+  const fixed=process.env.BDPAN_ACCESS_TOKEN?.trim();
+  if(fixed) return fixed;
   const seed=required('BDPAN_REFRESH_TOKEN'), id=required('BDPAN_API_KEY');
   const secret=required('BDPAN_SECRET_KEY');
   const key=crypto.createHmac('sha256',secret).update('pan-v2:'+id+':'+seed).digest();
@@ -39,6 +42,7 @@ async function token() {
   }
   for (let i=0;i<8;i++) {
     const prev=await read();
+    if(prev.blockedUntil>Date.now()) throw Error('百度暂时限制授权，请稍后再试');
     if (prev.access && prev.until>Date.now()) return prev.access;
     if (!await db('SET',lock,owner,'NX','EX',35)) {
       await new Promise(resolve=>setTimeout(resolve,450));
@@ -46,12 +50,19 @@ async function token() {
     }
     try {
       const state=await read();
+      if(state.blockedUntil>Date.now()) throw Error('百度暂时限制授权，请稍后再试');
       if (state.access && state.until>Date.now()) return state.access;
       const params=new URLSearchParams({grant_type:'refresh_token',refresh_token:state.refresh,
         client_id:id,client_secret:secret});
       const response=await fetch('https://openapi.baidu.com/oauth/2.0/token?'+params,
-        {method:'POST',redirect:'error',signal:AbortSignal.timeout(8000)});
+        {method:'POST',headers:{'User-Agent':'pan.baidu.com',Referer:'https://pan.baidu.com/'},
+         redirect:'error',signal:AbortSignal.timeout(8000)});
       const j=await response.json();
+      if(response.status===429 || /security policy|try again later/i.test([j.error,j.error_description].join(' '))) {
+        // Keep the current refresh token, including rotated values, during cooldown.
+        await db('SET',name,seal(key,{...state,blockedUntil:Date.now()+900000}));
+        throw Error('百度暂时限制授权，插件暂停刷新 15 分钟');
+      }
       if (!response.ok || !j.access_token) throw Error('百度授权刷新失败，请检查应用配置或重新授权');
       const next=seal(key,{access:j.access_token,refresh:j.refresh_token||state.refresh,
         until:Date.now()+Math.max(1,Number(j.expires_in||3600)-120)*1000});

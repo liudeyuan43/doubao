@@ -47,3 +47,33 @@ test('local media ranges',{skip:!process.env.TEST_MP4},async t=>{
   assert.equal(wav.toString('ascii',0,4),'RIFF');
   assert.ok(wav.length>950000 && wav.length<961000);
 });
+
+test('preview blocks credentials and fixed access skips network',async t=>{
+  const access=require('../lib/tokens');
+  const spy=t.mock.method(global,'fetch',async()=>{throw Error('unexpected network')});
+  process.env.BDPAN_ACCESS_TOKEN='test-only';
+  process.env.VERCEL_ENV='preview';
+  try {
+    await assert.rejects(access(),/预览/);
+    process.env.VERCEL_ENV='production';
+    assert.equal(await access(),'test-only');
+    assert.equal(spy.mock.calls.length,0);
+  } finally {delete process.env.BDPAN_ACCESS_TOKEN;delete process.env.VERCEL_ENV;}
+});
+test('Baidu temporary denial pauses subsequent attempts',async t=>{
+  let saved=null,calls=0;
+  t.mock.method(global,'fetch',async(url,options)=>{
+    if(url.startsWith('https://openapi.')) {
+      calls++;
+      return Response.json({error:'Trigger security policy'});
+    }
+    const cmd=JSON.parse(options.body);
+    if(cmd[0]==='GET') return Response.json({result:saved});
+    if(cmd[0]==='SET' && !cmd[1].endsWith(':lock')) saved=cmd[2];
+    return Response.json({result:'OK'});
+  });
+  const access=require('../lib/tokens');
+  await assert.rejects(access(),/暂停/);
+  await assert.rejects(access(),/稍后/);
+  assert.equal(calls,1);
+});
