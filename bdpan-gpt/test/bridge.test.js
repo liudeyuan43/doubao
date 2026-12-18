@@ -19,6 +19,10 @@ test('rotating refresh survives cold start, coalesces calls',async t=>{
   assert.ok(saved && !saved.includes('second'));
   delete require.cache[require.resolve('../lib/tokens')];
   assert.equal(await require('../lib/tokens')(),'access1');
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  process.env.KV_REST_API_URL='https://test.invalid';
+  process.env.KV_REST_API_TOKEN='dummy';
   const now=Date.now();
   t.mock.method(Date,'now',()=>now+4000000);
   assert.equal(await token(),'access2');

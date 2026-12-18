@@ -4,10 +4,12 @@ function required(name) {
   return process.env[name];
 }
 async function db(...cmd) {
-  const url = required('UPSTASH_REDIS_REST_URL');
+  const direct = process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = required(direct ? 'UPSTASH_REDIS_REST_URL' : 'KV_REST_API_URL');
+  const credential = required(direct ? 'UPSTASH_REDIS_REST_TOKEN' : 'KV_REST_API_TOKEN');
   if (!url.startsWith('https://')) throw Error('Redis 需要 HTTPS');
   const r = await fetch(url, {method:'POST',redirect:'error',signal:AbortSignal.timeout(3000),
-    headers:{Authorization:'Bearer '+required('UPSTASH_REDIS_REST_TOKEN'),'Content-Type':'application/json'},
+    headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
     body:JSON.stringify(cmd)});
   if (!r.ok) throw Error('授权存储不可用');
   const j=await r.json();
