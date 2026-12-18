@@ -3,7 +3,7 @@
 const { listDir, findFile, getDlink, downloadFile } = require('../lib/bdpan');
 const { extractText } = require('../lib/extract');
 
-const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.1.0' };
+const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.1.1' };
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_CHARS = 20000;
 
@@ -29,7 +29,7 @@ const TOOLS = [
   {
     name: 'read_file',
     description:
-      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx/srt/vtt。path 必须是绝对路径。',
+      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx/srt/vtt。MP4/MOV/M4V 默认读取第 5 秒的画面，可在视频路径末尾加 #t=30 选择秒数。path 必须是绝对路径。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -66,6 +66,12 @@ async function toolListFiles(args) {
 async function toolReadFile(args) {
   const path = args && args.path;
   if (!path) throw new Error('缺少参数 path');
+  const video=typeof path==='string'&&path.match(/^(\/.*\.(?:mp4|m4v|mov))(?:#t=(\d{1,7}))?$/i);
+  if(video) {
+    const second=Number(video[2]??5);
+    const out=await media({path:video[1],second});
+    return [{type:'text',text:'已提取第 '+second+' 秒的 JPEG 画面'}, ...out];
+  }
   const hit = await findFile(path);
   if(hit.size>25*1024*1024) throw Error("文档上限 25 MB，视频请用视频工具");
   const dlink = await getDlink(hit.fsId);
@@ -180,9 +186,11 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  // 兜底：地址里带 ?at=<access_token> 时直接用这枚令牌，跳过服务端刷新
-  if (req.query && req.query.at) process.env.BDPAN_ACCESS_TOKEN = String(req.query.at);
-
+  // Keep the existing fallback isolated to the authenticated request.
+  const token=require('../lib/tokens');
+  return token.withRequest(req.query?.at,()=>respond(req,res));
+};
+async function respond(req,res){
   let body = req.body;
   if (typeof body === 'string') {
     try {

@@ -7,6 +7,7 @@ const {findFile,getDlink,refreshAccessToken}=require('./bdpan');
 // Only expose bounded byte ranges to FFmpeg. Keep credentials out of process arguments.
 async function clip(url,size,second,audio) {
   const path='/'+randomUUID();
+  let issue='',requests=0;
   let remaining=48*1024*1024;
   const server=http.createServer(async(req,res)=>{
     const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'bytes=0-');
@@ -14,7 +15,7 @@ async function clip(url,size,second,audio) {
     const start=Number(match[1]), end=Math.min(size-1,Number(match[2]||size-1),start+4194303);
     const length=end-start+1;
     if(length<=0 || length>remaining) return res.writeHead(416).end();
-    remaining-=length;
+    remaining-=length;requests++;
     const controller=new AbortController();
     res.on('close',()=>controller.abort());
     try {
@@ -22,6 +23,7 @@ async function clip(url,size,second,audio) {
         Referer:'https://pan.baidu.com/'},signal:AbortSignal.any([controller.signal,AbortSignal.timeout(9500)])});
       const expected='bytes '+start+'-'+end+'/'+size;
       if(r.status!==206 || r.headers.get('content-range')!==expected) {
+        issue='分段读取失败 HTTP '+r.status+(r.headers.get('content-type')?.includes('json')?' (JSON)':'');
         controller.abort();
         return res.writeHead(502).end();
       }
@@ -33,7 +35,7 @@ async function clip(url,size,second,audio) {
         res.write(part);
       }
       res.end();
-    } catch { res.destroy(); }
+    } catch(e) { if(!res.destroyed)issue='分段读取中断 '+e.name; res.destroy(); }
   });
   await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
   try {
@@ -45,7 +47,10 @@ async function clip(url,size,second,audio) {
       {timeout:14500,maxBuffer:2097152,encoding:'buffer',env:{PATH:process.env.PATH}});
     if(stdout.length<100) throw Error();
     return stdout;
-  } catch {throw Error('提取失败，请检查 FFmpeg、视频时间、分段下载支持和流量上限');}
+  } catch(e) {
+    if(e.code==='ENOENT'||e.code==='EACCES'||e.code==='MODULE_NOT_FOUND') throw Error('视频组件不可用 '+e.code);
+    throw Error(issue||'视频提取失败，已请求 '+requests+' 段，状态 '+(e.killed?'超时':e.code||'无画面'));
+  }
   finally {server.close();server.closeAllConnections();}
 }
 async function media({path,second=0},audio=false) {

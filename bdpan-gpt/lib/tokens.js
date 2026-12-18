@@ -81,4 +81,9 @@ async function token() {
   throw Error('正在刷新授权，请稍后重试');
 }
 let pending;
-module.exports=()=>pending ||= token().finally(()=>{pending=null;});
+const local=new (require('node:async_hooks').AsyncLocalStorage)();
+module.exports=()=>{
+  if (process.env.VERCEL_ENV!=='preview' && local.getStore()) return Promise.resolve(local.getStore());
+  return pending ||= token().finally(()=>{pending=null;});
+};
+module.exports.withRequest=(at,fn)=>local.run(typeof at==='string'?at.trim():'',fn);

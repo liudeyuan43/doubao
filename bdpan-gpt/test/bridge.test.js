@@ -77,3 +77,27 @@ test('Baidu temporary denial pauses subsequent attempts',async t=>{
   await assert.rejects(access(),/稍后/);
   assert.equal(calls,1);
 });
+test('read_file extracts a video frame through MCP without changing shared credentials',{skip:!process.env.TEST_MP4},async t=>{
+  const data=require('node:fs').readFileSync(process.env.TEST_MP4);
+  const path='/课程/课件.mp4';
+  const handler=require('../api/mcp');
+  const fixed=process.env.BDPAN_ACCESS_TOKEN;
+  process.env.BRIDGE_API_KEY='test-key';
+  t.mock.method(global,'fetch',async(u,o)=>{
+    const url=new URL(u);
+    assert.equal(url.searchParams.get('access_token'),'mock');
+    if(url.searchParams.get('method')==='list')return Response.json({list:[{server_filename:'课件.mp4',size:data.length,server_mtime:12,fs_id:42}]});
+    if(url.searchParams.get('method')==='filemetas')return Response.json({list:[{dlink:'https://pan.baidu.com/mock'}]});
+    const [start,end]=o.headers.Range.slice(6).split('-').map(Number);
+    return new Response(data.subarray(start,end+1),{status:206,headers:{'Content-Range':'bytes '+start+'-'+end+'/'+data.length}});
+  });
+  for(const suffix of ['','#t=8']){
+    let output;
+    await handler({method:'POST',query:{at:'mock'},headers:{'x-api-key':'test-key'},body:{id:1,method:'tools/call',params:{name:'read_file',arguments:{path:path+suffix}}}},
+      {status(){return this},setHeader(){},json(value){output=value.result}});
+    assert.equal(output.isError,false,output.content[0].text);
+    assert.match(output.content[0].text,suffix?/8 秒/:/5 秒/);
+    assert.equal(output.content[1].type,'image');
+    assert.equal(process.env.BDPAN_ACCESS_TOKEN,fixed);
+  }
+});
