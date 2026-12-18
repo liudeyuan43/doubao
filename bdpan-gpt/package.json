@@ -1,10 +1,11 @@
 {
   "name": "bdpan-gpt-bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "commonjs",
   "dependencies": {
     "pdf-parse": "^1.1.1",
-    "mammoth": "^1.8.0"
+    "mammoth": "^1.8.0",
+    "ffmpeg-static": "5.2.0"
   }
 }

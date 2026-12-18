@@ -1,35 +1,6 @@
-const OAUTH = 'https://openapi.baidu.com/oauth/2.0';
 const PAN = 'https://pan.baidu.com/rest/2.0';
 
-let cache = { token: '', exp: 0 };
-
-function env(name) {
-  const v = process.env[name];
-  if (!v) throw new Error('缺少环境变量 ' + name);
-  return v;
-}
-
-async function refreshAccessToken() {
-  if (cache.token && Date.now() < cache.exp) return cache.token;
-
-  const rt = env('BDPAN_REFRESH_TOKEN');
-  const url =
-    OAUTH +
-    '/token?grant_type=refresh_token' +
-    '&refresh_token=' + encodeURIComponent(rt) +
-    '&client_id=' + encodeURIComponent(env('BDPAN_API_KEY')) +
-    '&client_secret=' + encodeURIComponent(env('BDPAN_SECRET_KEY'));
-
-  const r = await fetch(url, { method: 'POST' });
-  const j = await r.json();
-  if (!j.access_token) throw new Error('刷新 access_token 失败：' + JSON.stringify(j));
-
-  cache = {
-    token: j.access_token,
-    exp: Date.now() + ((j.expires_in || 3600) - 120) * 1000,
-  };
-  return cache.token;
-}
+const refreshAccessToken = require('./tokens');
 
 async function listDir(dir) {
   const token = await refreshAccessToken();

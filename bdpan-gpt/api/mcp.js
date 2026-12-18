@@ -3,11 +3,17 @@
 const { listDir, findFile, getDlink, downloadFile } = require('../lib/bdpan');
 const { extractText } = require('../lib/extract');
 
-const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.0.0' };
+const SERVER_INFO = { name: 'baidu-pan-reader', version: '1.1.0' };
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_CHARS = 20000;
 
+const {media}=require('../lib/media');
 const TOOLS = [
+  ...['video_frame','transcribe_clip'].map(name=>({name,
+    description:name==='video_frame'?'按秒提取一张课程画面，支持 MP4/MOV/M4V。':
+      '向 OpenAI 付费 API 发送从指定秒数起最多 30 秒的课程音频转中文字幕。仅在用户明确同意外部处理和费用后调用。',
+    inputSchema:{type:'object',properties:{path:{type:'string'},second:{type:'integer',minimum:0}},required:['path','second']}
+  })),
   {
     name: 'list_files',
     description:
@@ -23,7 +29,7 @@ const TOOLS = [
   {
     name: 'read_file',
     description:
-      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx。path 必须是绝对路径。',
+      '读取百度网盘里某个文件的正文（只读）。支持 txt/md/json/csv/log/html/xml/yaml/pdf/docx/srt/vtt。path 必须是绝对路径。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -61,6 +67,7 @@ async function toolReadFile(args) {
   const path = args && args.path;
   if (!path) throw new Error('缺少参数 path');
   const hit = await findFile(path);
+  if(hit.size>25*1024*1024) throw Error("文档上限 25 MB，视频请用视频工具");
   const dlink = await getDlink(hit.fsId);
   const buf = await downloadFile(dlink);
   let text = await extractText(buf, hit.name);
@@ -74,6 +81,8 @@ async function toolReadFile(args) {
 }
 
 const HANDLERS = {
+  video_frame: args=>media(args),
+  transcribe_clip: args=>media(args,true),
   list_files: toolListFiles,
   read_file: toolReadFile,
 };
@@ -118,11 +127,11 @@ async function handleOne(msg) {
   if (method === 'tools/call') {
     const name = msg.params && msg.params.name;
     const args = (msg.params && msg.params.arguments) || {};
-    const fn = HANDLERS[name];
+    const fn = Object.hasOwn(HANDLERS,name) && HANDLERS[name];
     if (!fn) return jsonRpcError(id, -32602, '未知工具：' + name);
     try {
       const text = await fn(args);
-      return jsonRpcResult(id, { content: [{ type: 'text', text }], isError: false });
+      return jsonRpcResult(id, { content: Array.isArray(text)?text:[{ type: 'text', text }], isError: false });
     } catch (e) {
       return jsonRpcResult(id, {
         content: [{ type: 'text', text: '调用失败：' + (e && e.message ? e.message : String(e)) }],

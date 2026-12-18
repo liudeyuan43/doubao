@@ -1,0 +1,45 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+test('rotating refresh survives cold start, coalesces calls',async t=>{
+  Object.assign(process.env,{BDPAN_API_KEY:'test',BDPAN_SECRET_KEY:'test',BDPAN_REFRESH_TOKEN:'first',
+    UPSTASH_REDIS_REST_URL:'https://test.invalid',UPSTASH_REDIS_REST_TOKEN:'dummy'});
+  let saved,calls=0;
+  t.mock.method(global,'fetch',async(url,options)=>{
+    if(url.startsWith('https://openapi.')) {
+      assert.equal(new URL(url).searchParams.get('refresh_token'),calls?'second':'first');
+      calls++;
+      return Response.json({access_token:'access'+calls,refresh_token:'second',expires_in:3600});
+    }
+    const cmd=JSON.parse(options.body);
+    if(cmd[0]==='GET') return Response.json({result:saved||null});
+    if(cmd[0]==='EVAL' && cmd[2]===2) saved=cmd.at(-1);
+    return Response.json({result:'OK'});
+  });
+  const token=require('../lib/tokens');
+  assert.deepEqual(await Promise.all([token(),token()]),['access1','access1']);
+  assert.ok(saved && !saved.includes('second'));
+  delete require.cache[require.resolve('../lib/tokens')];
+  assert.equal(await require('../lib/tokens')(),'access1');
+  const now=Date.now();
+  t.mock.method(Date,'now',()=>now+4000000);
+  assert.equal(await token(),'access2');
+  assert.equal(calls,2);
+});
+test('fee gate and invalid time',async()=>{
+  delete process.env.ENABLE_TRANSCRIPTION;
+  const {media}=require('../lib/media');
+  await assert.rejects(media({path:'/course.mp4'},true),/付费/);
+  await assert.rejects(media({path:'/course.mp4',second:-1}),/秒数/);
+});
+test('local media ranges',{skip:!process.env.TEST_MP4},async t=>{
+  const data=require('node:fs').readFileSync(process.env.TEST_MP4);
+  t.mock.method(global,'fetch',async(_,o)=>{
+    const [a,b]=o.headers.Range.slice(6).split('-').map(Number);
+    return new Response(data.subarray(a,b+1),{status:206,headers:{'Content-Range':'bytes '+a+'-'+b+'/'+data.length}});
+  });
+  const {clip}=require('../lib/media');
+  const jpg=await clip('mock',data.length,3,false);
+  assert.equal(jpg.readUInt16BE(0),0xffd8);
+  const wav=await clip('mock',data.length,2,true);
+  assert.equal(wav.toString('ascii',0,4),'RIFF');
+  assert.ok(wav.length>950000 && wav.length<961000);
+});

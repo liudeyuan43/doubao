@@ -6,7 +6,7 @@ function extOf(name) {
 async function extractText(buffer, fileName) {
   const ext = extOf(fileName);
 
-  if (['txt', 'md', 'json', 'csv', 'log', 'html', 'htm', 'xml', 'yaml', 'yml'].includes(ext)) {
+  if (['txt', 'md', 'json', 'csv', 'log', 'html', 'htm', 'xml', 'yaml', 'yml', 'srt', 'vtt'].includes(ext)) {
     return buffer.toString('utf8');
   }
 
