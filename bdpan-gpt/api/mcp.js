@@ -180,6 +180,9 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // 兜底：地址里带 ?at=<access_token> 时直接用这枚令牌，跳过服务端刷新
+  if (req.query && req.query.at) process.env.BDPAN_ACCESS_TOKEN = String(req.query.at);
+
   let body = req.body;
   if (typeof body === 'string') {
     try {
